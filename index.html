@@ -357,7 +357,7 @@ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},bod
   <p class="lead">اختار طريقة المساهمة اللي تناسبك، وكلمنا وإحنا نرتب معاك كل التفاصيل.</p>
   <div class="helps">
     <div class="hp main"><h3>اكفل أسرة</h3><p>كفالة شهرية ثابتة لأسرة عليها بحث اجتماعي — وبتوصلك متابعة بصرفها.</p><a href="tel:01095671842">كلمنا للكفالة</a></div>
-    <div class="hp"><h3>سهم في وجبة الخير</h3><p>شارك بسهم في ذبائح رمضان أو في تكلفة الوجبات اليومية.</p><a href="tel:01095671842">احجز سهمك</a></div>
+    <div class="hp"><h3>سهم في وجبة الخير</h3><p>شارك بسهم في ذبائح رمضان أو في تكلفة الوجبات اليومية. وتقدر تحوّل على InstaPay: <span style="direction:ltr;unicode-bidi:embed;font-weight:800">01113633101</span></p><a href="tel:01095671842">احجز سهمك</a></div>
     <div class="hp"><h3>توصيل مياه أو تجديد بيت</h3><p>ساهم في توصيل مياه لبيت محروم منها، أو في ترميم وتجديد بيت أسرة محتاجة — نقدًا أو بمواد بناء بإقرار رسمي من الجمعية.</p><a href="tel:01124028641">ساهم في مشروع</a></div>
     <div class="hp"><h3>تبرع عام للمشروعات</h3><p>تبرعك العام بيتوجّه لأكتر مشروع محتاج وقتها: وجبات، كفالات، مياه، تجديد بيوت، أو إعانات عاجلة.</p><a href="tel:01124028641">تبرع الآن</a></div>
   </div>
@@ -370,7 +370,8 @@ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},bod
       <li>اتأكد من الاسم اللي بيظهرلك قبل ما تأكد التحويل.</li>
       <li>ابعت صورة التحويل للجمعية عشان نأكدلك الاستلام ونسجّله.</li></ol>
       <small>لو حد كلمك من رقم تاني وطلب تبرع باسم الجمعية، ما تحوّلش وبلّغنا على الأرقام دي.</small></div>
-    <div class="dsoon" id="dSoon">💳 InstaPay والمحافظ الإلكترونية هيتضافوا هنا أول ما يتفعّلوا — لحد كده التبرع بالتواصل المباشر مع الجمعية أو مندوبها.</div>
+    <div class="dn" style="margin-top:12px;border:2px dashed #b45309"><span>💳 InstaPay — <b style="display:inline;font-size:14px;color:#b45309;font-family:inherit;letter-spacing:0">لتبرعات وجبة الخير بس</b></span><b>01113633101</b><div class="da"><button class="cp" onclick="cpNum(this,'01113633101')">📋 انسخ الرقم</button></div><small style="display:block;margin-top:6px;color:var(--mut)">الرقم ده مخصص لمشروع وجبة الخير فقط. أي تبرع تاني يكون على أرقام فودافون واتصالات اللي فوق.</small></div>
+    <div class="dsoon" id="dSoon" style="display:none"></div>
   </div>
 
 </div></section>
@@ -560,7 +561,7 @@ function drawNums(info){var wa=info&&info.whatsapp&&OFFICIAL[info.whatsapp]?info
   document.getElementById('dNums').innerHTML=Object.keys(OFFICIAL).map(function(n){
     return '<div class="dn"><span>📱 '+pe(OFFICIAL[n])+'</span><b>'+n+'</b><div class="da"><a href="tel:'+n+'">📞 اتصل</a>'+(n===wa?'<a class="wa" href="https://wa.me/2'+n+'" target="_blank" rel="noopener">💬 واتساب</a>':'')+'<button class="cp" onclick="cpNum(this,\''+n+'\')">📋 انسخ الرقم</button></div></div>'}).join('');
   var ipa=info&&info.instapay&&OFFICIAL_IPA.indexOf(info.instapay)>=0?info.instapay:'';
-  if(ipa)document.getElementById('dSoon').innerHTML='💳 InstaPay: <b style="direction:ltr;display:inline-block">'+pe(ipa)+'</b>'}
+  if(ipa){document.getElementById('dSoon').style.display='';document.getElementById('dSoon').innerHTML='💳 InstaPay: <b style="direction:ltr;display:inline-block">'+pe(ipa)+'</b>'}}
 function cpNum(b,n){function ok(){b.textContent='✅ اتنسخ';setTimeout(function(){b.textContent='📋 انسخ الرقم'},1500)}
   if(navigator.clipboard)navigator.clipboard.writeText(n).then(ok,function(){prompt('انسخ الرقم:',n)});else prompt('انسخ الرقم:',n)}
 function drawBoard(info){var B=(info&&info.board)||[];
