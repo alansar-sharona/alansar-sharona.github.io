@@ -59,7 +59,7 @@ var WG_DEF_ITEMS = [
   [6, 'طماطم', 'عداية', 54, 350, WG_IMG + 'tomato.jpg', 'نعم'],
   [7, 'أنابيب غاز', 'أنبوبة', 90, 250, WG_IMG + 'gas.jpg', 'نعم'],
   [8, 'أطباق', 'طبق', 25000, 3, WG_COMMONS + 'Aluminium_take-out_food_tray_with_cover.jpg?width=480', 'نعم'],
-  [9, 'أكياس', 'كيلو', 75, 55, '', 'نعم'],
+  [9, 'أكياس', 'كيلو', 75, 55, WG_IMG + 'bags.jpg', 'نعم'],
   [10, 'توابل وملح وتغليف ونظافة', 'جنيه', 15132, 1, '', 'نعم']
 ];
 
@@ -86,10 +86,11 @@ function wgItems_() {
   var c = function (n) { return nxCol_(h, [n]); };
   t.rows.forEach(function (r) {
     var n = String(r[c('الصنف')] || '').trim(); if (!n) return;
-    out.push({ o: wgNum_(r[c('الترتيب')]) || 99, name: n, unit: String(r[c('الوحدة')] || '').trim(), req: wgNum_(r[c('المطلوب')]), price: wgNum_(r[c('سعر_الوحدة')]), img: String(r[c('الصورة')] || '').trim(), show: !/^لا$/.test(String(r[c('يظهر')]).trim()), bought: h.indexOf('متوفر_بالشراء') >= 0 ? wgNum_(r[c('متوفر_بالشراء')]) : 0 });
+    out.push({ o: wgNum_(r[c('الترتيب')]) || 99, name: n, unit: String(r[c('الوحدة')] || '').trim(), req: wgNum_(r[c('المطلوب')]), price: wgNum_(r[c('سعر_الوحدة')]), img: String(r[c('الصورة')] || '').trim() || wgDefImg_(n), show: !/^لا$/.test(String(r[c('يظهر')]).trim()), bought: h.indexOf('متوفر_بالشراء') >= 0 ? wgNum_(r[c('متوفر_بالشراء')]) : 0 });
   });
   return out.sort(function (a, b) { return a.o - b.o; });
 }
+function wgDefImg_(n) { var x = WG_DEF_ITEMS.filter(function (r) { return r[1] === n; })[0]; return x ? x[5] : ''; }
 function wgTable_(kind) {
   var d = WG_HDR[kind], t = nxRows_(nxSheet_(d[0], d[1])), h = t.hdr;
   return t.rows.map(function (r, i) {
