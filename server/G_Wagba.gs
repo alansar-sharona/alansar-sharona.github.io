@@ -21,7 +21,7 @@ var WG = {
   OP: 'مصاريف تشغيل', GEN: 'عام', MEALS: 'وجبات', SHARES: 'أسهم'
 };
 var WG_SET_HDR = ['المفتاح', 'القيمة', 'شرح'];
-var WG_ITEM_HDR = ['الترتيب', 'الصنف', 'الوحدة', 'المطلوب', 'سعر_الوحدة', 'الصورة', 'يظهر'];
+var WG_ITEM_HDR = ['الترتيب', 'الصنف', 'الوحدة', 'المطلوب', 'سعر_الوحدة', 'الصورة', 'يظهر', 'متوفر_بالشراء'];
 var WG_DON_HDR = ['المعرّف', 'التاريخ', 'المتبرع', 'إظهار_الاسم', 'النوع', 'الصنف', 'الكمية', 'المبلغ', 'وصل_لـ', 'ملاحظات', 'سجّله', 'وقت_التسجيل'];
 var WG_EXP_HDR = ['المعرّف', 'التاريخ', 'النوع', 'الصنف', 'الكمية', 'المبلغ', 'صرفه', 'ملاحظات', 'سجّله', 'وقت_التسجيل'];
 var WG_COOK_HDR = ['المعرّف', 'التاريخ', 'الصنف', 'الكمية', 'صرفه', 'ملاحظات', 'سجّله', 'وقت_التسجيل'];
@@ -43,6 +43,8 @@ var WG_DEF_SET = [
   ['واتساب_العيني', '201037561426', 'رقم واتساب التبرعات العينية'],
   ['أيام_البث', 'الثلاثاء،الأربعاء،الخميس،الجمعة،السبت', 'الأحد والاتنين أجازة'],
   ['ساعة_البث', 20, 'بتوقيت مصر (8 م = 9 م السعودية)'],
+  ['بداية_البث', '2026-12-10', 'أول يوم بث — 1 رجب 1448 (الخميس 10 ديسمبر 2026 فلكيًا — عدّله لو اتغير يوم)'],
+  ['تشغيل_المتوفر', 0, 'المتوفر لمصاريف التشغيل (من ملف الحسابات) — مش بيظهر للناس، بتظهر النسبة بس'],
   ['المستلمين', 'حذيفة،رجب،مصطفى عبد الغني،علي شلقامي،محمد ربيع،علي جمعه', 'اللي بيستلموا ويصرفوا'],
   ['إشعار_الذبيحة_فاضل', 20, 'إشعار للمتابعين لما الذبيحة الحالية يفضل عليها العدد ده من الأسهم']
 ];
@@ -84,7 +86,7 @@ function wgItems_() {
   var c = function (n) { return nxCol_(h, [n]); };
   t.rows.forEach(function (r) {
     var n = String(r[c('الصنف')] || '').trim(); if (!n) return;
-    out.push({ o: wgNum_(r[c('الترتيب')]) || 99, name: n, unit: String(r[c('الوحدة')] || '').trim(), req: wgNum_(r[c('المطلوب')]), price: wgNum_(r[c('سعر_الوحدة')]), img: String(r[c('الصورة')] || '').trim(), show: !/^لا$/.test(String(r[c('يظهر')]).trim()) });
+    out.push({ o: wgNum_(r[c('الترتيب')]) || 99, name: n, unit: String(r[c('الوحدة')] || '').trim(), req: wgNum_(r[c('المطلوب')]), price: wgNum_(r[c('سعر_الوحدة')]), img: String(r[c('الصورة')] || '').trim(), show: !/^لا$/.test(String(r[c('يظهر')]).trim()), bought: h.indexOf('متوفر_بالشراء') >= 0 ? wgNum_(r[c('متوفر_بالشراء')]) : 0 });
   });
   return out.sort(function (a, b) { return a.o - b.o; });
 }
@@ -105,7 +107,7 @@ function wgDate_(s) {
 function wgCalc_() {
   var S = wgSet_(), items = wgItems_(), don = wgTable_('don'), exp = wgTable_('exp'), cook = wgTable_('cook');
   var got = {}, used = {}, opCov = 0, opExp = 0, shares = 0, donors = {}, nDon = 0;
-  items.forEach(function (i) { got[i.name] = 0; used[i.name] = 0; });
+  items.forEach(function (i) { got[i.name] = i.bought || 0; used[i.name] = 0; });
   var byName = {}; items.forEach(function (i) { byName[i.name] = i; });
   don.forEach(function (d) {
     var type = String(d['النوع']).trim(), item = String(d['الصنف']).trim(), q = wgNum_(d['الكمية']), amt = wgNum_(d['المبلغ']);
@@ -130,9 +132,9 @@ function wgCalc_() {
   var cov = [Math.min(1, shares / sheep.total)];
   var list = items.map(function (i) {
     var r = i.req > 0 ? Math.min(1, got[i.name] / i.req) : 1; cov.push(r);
-    return { name: i.name, unit: i.unit, req: i.req, got: Math.round(got[i.name] * 100) / 100, left: Math.max(0, Math.round((i.req - got[i.name]) * 100) / 100), pct: Math.round(r * 100), meals: Math.floor(r * mealsT), stock: Math.round((got[i.name] - used[i.name]) * 100) / 100, img: i.img, show: i.show, money: i.unit === 'جنيه' };
+    return { name: i.name, unit: i.unit, req: i.req, got: Math.round(got[i.name] * 100) / 100, left: Math.max(0, Math.round((i.req - got[i.name]) * 100) / 100), pct: Math.round(r * 100), meals: Math.floor(r * mealsT), stock: Math.round((got[i.name] - used[i.name]) * 100) / 100, bought: i.bought || 0, price: i.price, img: i.img, show: i.show, money: i.unit === 'جنيه' };
   });
-  var opReq = wgNum_(S['تشغيل_المطلوب']), opGot = Math.max(opCov, opExp);
+  var opReq = wgNum_(S['تشغيل_المطلوب']), opGot = Math.max(opCov + wgNum_(S['تشغيل_المتوفر']), opExp);
   return { S: S, sheep: sheep, items: list, mealsT: mealsT, mealsCov: Math.floor(Math.min.apply(null, cov) * mealsT), donors: Object.keys(donors).length, nDon: nDon, opPct: opReq > 0 ? Math.min(100, Math.round(opGot / opReq * 100)) : 0, don: don, exp: exp, cook: cook };
 }
 
@@ -142,7 +144,7 @@ function wagbaPub() {
   if (hit) return JSON.parse(hit);
   var C = wgCalc_(), S = C.S;
   var out = { show: /^نعم$/.test(String(S['يظهر']).trim()), title: String(S['العنوان'] || ''), mealPrice: wgNum_(S['سعر_الوجبة']), sharePrice: wgNum_(S['سعر_السهم']),
-    live: { url: String(S['رابط_البث'] || ''), days: String(S['أيام_البث'] || ''), hour: wgNum_(S['ساعة_البث']) || 20 },
+    live: { url: String(S['رابط_البث'] || ''), days: String(S['أيام_البث'] || ''), hour: wgNum_(S['ساعة_البث']) || 20, start: wgDay_(S['بداية_البث']) },
     sharesUrl: String(S['رابط_الأسهم'] || ''), wa: String(S['واتساب_العيني'] || '').replace(/\D/g, ''),
     sheep: C.sheep, mealsT: C.mealsT, mealsCov: C.mealsCov, perDay: wgNum_(S['الوجبات_يوميا']), days: wgNum_(S['عدد_الأيام']), donors: C.donors, opPct: C.opPct,
     items: C.items.filter(function (i) { return i.show; }).map(function (i) {
@@ -184,7 +186,7 @@ function wagbaAdd(pin, kind, rec) {
     if (type === 'عيني') { if (items.indexOf(item) < 0) throw new Error('اختار الصنف'); if (!(q > 0)) throw new Error('اكتب الكمية'); }
     if (type === 'نقدي') { if (!(amt > 0)) throw new Error('اكتب المبلغ'); if ([WG.MEALS, WG.OP, WG.GEN].indexOf(item) < 0 && items.indexOf(item) < 0) item = WG.GEN;
       if (item === WG.MEALS && !q) q = Math.floor(amt / (wgNum_(S['سعر_الوجبة']) || 75)); }
-    row = [id, dt, String(rec.donor || '').trim().slice(0, 80), rec.showName ? 'نعم' : 'لا', type, item, q || '', amt || '', who('to', 'اللي استلم'), note, u.name, now];
+    row = [id, dt, String(rec.donor || '').trim().slice(0, 80), rec.showName ? 'نعم' : 'لا', type, item, q || '', amt || '', String(rec.to || '').trim().slice(0, 60), note, u.name, now];
   } else if (kind === 'exp') {
     var et = String(rec.type || '').trim(), ei = String(rec.item || '').trim();
     if (['شراء صنف', WG.OP, 'أخرى'].indexOf(et) < 0) throw new Error('اختار نوع المصروف');
@@ -245,10 +247,12 @@ function wagbaSave(pin, settings, items) {
     });
   }
   if (items && items.length) {
-    var ish = nxSheet_(WG.T_ITEMS, WG_ITEM_HDR), rows = items.slice(0, 40).map(function (x, i) {
+    var ish = nxSheet_(WG.T_ITEMS, WG_ITEM_HDR);
+    ish.getRange(1, 1, 1, WG_ITEM_HDR.length).setValues([WG_ITEM_HDR]).setFontWeight('bold');
+    var rows = items.slice(0, 40).map(function (x, i) {
       var n = String(x.name || '').trim(); if (!n) return null;
       var img = String(x.img || '').trim(); if (img && !/^https:\/\//.test(img)) img = '';
-      return [i + 1, n.slice(0, 60), String(x.unit || '').slice(0, 20), wgNum_(x.req), wgNum_(x.price), img, x.show === false ? 'لا' : 'نعم'];
+      return [i + 1, n.slice(0, 60), String(x.unit || '').slice(0, 20), wgNum_(x.req), wgNum_(x.price), img, x.show === false ? 'لا' : 'نعم', wgNum_(x.bought)];
     }).filter(Boolean);
     if (ish.getLastRow() > 1) ish.getRange(2, 1, ish.getLastRow() - 1, WG_ITEM_HDR.length).clearContent();
     ish.getRange(2, 1, rows.length, WG_ITEM_HDR.length).setValues(rows);
@@ -276,7 +280,7 @@ function wgScan_(old, snap, out) {
   // تذكير قبل البث (7:30 – 8 م بتوقيت مصر في أيام البث)
   var n = new Date(), day = WG_DAYS[Number(Utilities.formatDate(n, 'Africa/Cairo', 'u')) % 7], hm = Utilities.formatDate(n, 'Africa/Cairo', 'HH:mm'), today = Utilities.formatDate(n, 'Africa/Cairo', 'yyyy-MM-dd');
   var h = p.live.hour, from = ('0' + (h - 1)).slice(-2) + ':30', to = ('0' + h).slice(-2) + ':00';
-  if (p.live.url && p.live.days.indexOf(day) >= 0 && hm >= from && hm < to && w.live !== today) {
+  if (p.live.url && (!p.live.start || today >= p.live.start) && p.live.days.indexOf(day) >= 0 && hm >= from && hm < to && w.live !== today) {
     out.push(['🔴 البث المباشر بعد شوية', 'بث وجبة الخير الساعة ' + (h > 12 ? h - 12 : h) + ' م بتوقيت مصر (' + (h + 1 > 12 ? h + 1 - 12 : h + 1) + ' م السعودية) — استنونا على صفحة الجمعية', '#wagba']); w.live = today;
   }
   snap.wg = w;

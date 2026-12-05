@@ -691,10 +691,12 @@ function wgShare(){var t='السلام عليكم، عايز أتبرع بـ '+W
 function wgWa(){var x=WG.its&&WG.its[Number(document.getElementById('wgIt').value)];var t='السلام عليكم، عايز أتبرع لوجبة الخير'+(x?' بـ '+WGV.k+' '+x.unit+' '+x.name:'');window.open('https://wa.me/'+WG.wa+'?text='+encodeURIComponent(t),'_blank','noopener')}
 function wgCd(){if(!WG)return;var L=WG.live,DN=['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
   var now=new Date(),p={};new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(now).forEach(function(x){p[x.type]=Number(x.value)});
-  var off=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-now.getTime(),out='';
-  for(var i=0;i<8&&!out;i++){var dd=new Date(Date.UTC(p.year,p.month-1,p.day+i,L.hour,0,0)),dn=DN[dd.getUTCDay()];if(L.days.indexOf(dn)<0)continue;
+  var off=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-now.getTime(),out='',i0=0,first=false;
+  var st=/^\d{4}-\d\d-\d\d$/.test(L.start||'')?L.start.split('-').map(Number):null;
+  if(st){i0=Math.round((Date.UTC(st[0],st[1]-1,st[2])-Date.UTC(p.year,p.month-1,p.day))/864e5);if(i0>0)first=true;else i0=0}
+  for(var i=i0;i<i0+8&&!out;i++){var dd=new Date(Date.UTC(p.year,p.month-1,p.day+i,L.hour,0,0)),dn=DN[dd.getUTCDay()];if(L.days.indexOf(dn)<0)continue;
     var diff=dd.getTime()-off-now.getTime();if(i===0&&diff<=0&&diff>-3600e3){out='🔴 البث شغال دلوقتي';break}if(diff<=0)continue;
-    var h=Math.floor(diff/3600e3),m=Math.floor(diff%3600e3/60e3),s=Math.floor(diff%60e3/1e3),f=function(n){return ('0'+n).slice(-2)};out=(i>1?'البث الجاي يوم '+dn+' — بعد ':'البث الجاي بعد ')+f(h)+':'+f(m)+':'+f(s)}
+    var h=Math.floor(diff/3600e3),m=Math.floor(diff%3600e3/60e3),s=Math.floor(diff%60e3/1e3),f=function(n){return ('0'+n).slice(-2)};var dd2=Math.floor(h/24);out=first?'أول بث يوم '+dn+' 1 رجب — بعد '+(dd2?dd2+' يوم و ':'')+f(h%24)+':'+f(m)+':'+f(s):(i>1?'البث الجاي يوم '+dn+' — بعد ':'البث الجاي بعد ')+f(h)+':'+f(m)+':'+f(s)}
   document.getElementById('wgCd').textContent=out}
 pubCall('wagbaPub').then(wgDraw).catch(function(){});
 </script>
