@@ -162,7 +162,8 @@ function puAuto_(title, body, link) {
   return r;
 }
 function puScan() {
-  var lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return 'مشغول';
+  // مش بنقفل السيرفر كله (LockService) عشان الحفظ من المنصة ما يستناش — علامة في الكاش بس تمنع تشغيلين مع بعض
+  var C = CacheService.getScriptCache(); if (C.get('puScanRun')) return 'مشغول'; C.put('puScanRun', '1', 300);
   try {
     var P = PropertiesService.getScriptProperties(), raw = P.getProperty('PU_SNAP'), old = raw ? JSON.parse(raw) : null, out = [], team = [];
     var snap = { acts: {}, fb: [], month: old && old.month ? old.month : fmt_(now_(), 'yyyy-MM') };
@@ -199,7 +200,7 @@ function puScan() {
     team.slice(0, 5).forEach(function (x) { pushSafe_(x[0], x[1], PU.SITE + '/app/', 'team'); });
     P.setProperty('PU_SNAP', JSON.stringify(snap));
     return old ? 'اتبعت ' + Math.min(out.length, 5) + ' إشعار' : 'أول تشغيل — اتحفظ الوضع الحالي';
-  } finally { lock.releaseLock(); }
+  } finally { C.remove('puScanRun'); }
 }
 /** عدد الأسر والتسليمات في شهر (yyyy-MM) */
 function puMonth_(ym) {
