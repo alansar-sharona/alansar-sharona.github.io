@@ -85,9 +85,9 @@ details summary{cursor:pointer;font-weight:700;color:var(--g);font-size:15px;mar
     <div class="card" id="scanCard">
       <div id="reader"></div>
       <button class="btn o" id="camBtn" onclick="toggleCam()">📷 اسكان الباركود</button>
-      <div class="msg">أو اكتب رقم الملف أو الرقم القومي:</div>
+      <div class="msg">أو اكتب اسم رب الأسرة أو رقم الملف أو الرقم القومي:</div>
       <div class="row" style="margin-top:8px">
-        <input id="q" inputmode="numeric" placeholder="رقم الملف / الرقم القومي" onkeydown="if(event.key==='Enter')search()">
+        <input id="q" placeholder="الاسم / رقم الملف / الرقم القومي" onkeydown="if(event.key==='Enter')search()">
       </div>
       <button class="btn" onclick="search()">بحث</button>
     </div>
@@ -185,7 +185,14 @@ function stopCam(){if(cam&&camOn){cam.stop().catch(function(){});}camOn=false;$(
 
 /* search & deliver */
 function search(){
-  var q=$('q').value.trim(); if(!q||busy)return; busy=true;
+  var q=$('q').value.trim(); if(!q||busy)return;
+  /* بالاسم: لو فيه حروف (مش أرقام بس) — دوّر بالاسم واختار الأسرة من القايمة */
+  if(/[\u0600-\u06FFa-zA-Z]/.test(q.replace(/[٠-٩]/g,''))){busy=true;$('result').innerHTML='<div class="card spin">جاري البحث بالاسم…</div>';
+    call('tzSearch',[PIN,q],function(d){busy=false;if(!d.list.length){$('result').innerHTML='<div class="res no"><div class="v">✖ مفيش أسرة بالاسم ده</div><div>جرّب جزء من الاسم، أو رقم الملف أو الرقم القومي.</div></div>';return}
+      if(d.list.length===1){$('q').value=d.list[0].fn;search();return}
+      $('result').innerHTML='<div class="card"><b>لقيت '+d.total+' أسرة'+(d.total>d.list.length?' — ظاهر أول '+d.list.length+'، اكتب الاسم أطول':'')+'</b><div class="list">'+d.list.map(function(r){return '<div style="cursor:pointer" onclick="$(\'q\').value=\''+esc(r.fn)+'\';search()"><span><b>'+esc(r.name)+'</b><br><small>'+esc(r.rg)+(r.nid4?' — قومي …'+esc(r.nid4):'')+(r.st&&r.st!=='نشط'?' — '+esc(r.st):'')+'</small></span><span>ملف '+esc(r.fn)+'</span></div>'}).join('')+'</div></div>'},
+     function(m){busy=false;$('result').innerHTML='';toast(/غير معروف|Unknown/.test(m)?'البحث بالاسم محتاج تحديث السيرفر':m,true)});return}
+  busy=true;
   $('result').innerHTML='<div class="card spin">جاري البحث…</div>';
   call('lookup',[PIN,ACT.code,q],function(r){busy=false;current={q:q,r:r};render(r)},function(m){busy=false;$('result').innerHTML='';toast(m,true)});
 }

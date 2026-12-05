@@ -189,6 +189,8 @@ function puScan() {
     try { CacheService.getScriptCache().remove('pubInfo'); var fb = (pubInfo() || {}).fb || []; } catch (e) { fb = []; }
     snap.fb = fb.map(function (x) { return x[0]; });
     if (old) fb.forEach(function (x) { if ((old.fb || []).indexOf(x[0]) < 0) out.push(['📘 جديد على صفحة الجمعية', x[1] || 'بوست جديد من جمعية الأنصار بشارونة', '#news']); });
+    // وجبة الخير — ذبيحة اكتملت / الذبيحة قربت تكمل / صنف اكتمل / تذكير قبل البث (G_Wagba.gs)
+    try { if (typeof wgScan_ === 'function') wgScan_(old, snap, out); } catch (e) {}
     // ملخص شهري — أول يوم في الشهر بعد الساعة 10 الصبح
     var n = now_(), m = fmt_(n, 'yyyy-MM');
     if (old && snap.month !== m && Number(fmt_(n, 'H')) >= 10) {

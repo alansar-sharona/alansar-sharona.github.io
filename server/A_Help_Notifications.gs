@@ -185,14 +185,14 @@ function contactAdmin(pin, msg) {
 /* ---------- المسح الدوري (Trigger كل 10 دقايق) ---------- */
 function nxScan() {
   var P = PropertiesService.getScriptProperties();
-  var lock = LockService.getScriptLock();
-  if (!lock.tryLock(5000)) return;
+  // علامة في الكاش بدل قفل السيرفر كله — عشان الحفظ من المنصة ما يستناش الفحص (كان بيطلع «مهلة التأمين»)
+  var C = CacheService.getScriptCache(); if (C.get('nxScanRun')) return; C.put('nxScanRun', '1', 300);
   try {
     nxScanLog_(P);
     nxScanActs_(P);
     nxScanUsers_(P);
     nxScanKobo_(P);
-  } finally { lock.releaseLock(); }
+  } finally { C.remove('nxScanRun'); }
 }
 /* سجل التعديلات → تعديل ملف أسرة / حذف ناعم / رفع صور (بيجمّع تعديلات نفس الشخص على نفس الملف في إشعار واحد) */
 function nxScanLog_(P) {

@@ -296,6 +296,14 @@ input:focus{outline:none;border-color:var(--g)}
       <div id="puMsg"></div></div>
     <div class="card"><h2>آخر الإشعارات اللي اتبعتت</h2><div id="puH"></div></div>
   </section>
+  <section id="s-wg" class="hide">
+    <div class="card"><h2>🍲 وجبة الخير — التبرعات والمخزن</h2>
+      <div class="msg" id="wgSum" style="text-align:right"></div>
+      <div class="chips" style="margin-top:8px"><label class="chip"><input type="radio" name="wgTab" value="add" checked onchange="wgTab()"><span>➕ تسجيل</span></label><label class="chip"><input type="radio" name="wgTab" value="list" onchange="wgTab()"><span>📜 آخر الحركات</span></label><label class="chip"><input type="radio" name="wgTab" value="stmt" onchange="wgTab()"><span>🧾 كشف حساب</span></label><label class="chip"><input type="radio" name="wgTab" value="items" onchange="wgTab()"><span>📦 الأصناف والمخزن</span></label><label class="chip"><input type="radio" name="wgTab" value="set" onchange="wgTab()"><span>⚙️ الإعدادات</span></label></div>
+      <div class="ra" style="margin-top:10px"><button onclick="show('s-home')">→ رجوع</button><a href="../#wagba" target="_blank">🌐 شوف الداشبورد</a></div>
+    </div>
+    <div id="wgBody"></div>
+  </section>
   <section id="s-notif" class="hide">
     <button class="back" onclick="show('s-home')">→ رجوع للمنصة</button>
     <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">🔔 الإشعارات</h2><button class="ra" style="all:unset;cursor:pointer;color:var(--g);font-weight:700;font-size:14px" onclick="nRead('all')">✔ علّم الكل مقروء</button></div>
@@ -363,6 +371,7 @@ function render(h){
     t+=tile('javascript:openFb()','💬','شكاوي ومقترحات','الرسايل اللي جاية من الصفحة العامة');
     t+=tile('javascript:openFbl()','📘','بوستات فيسبوك','ضيف لينك بوست يظهر في الصفحة العامة');
     t+=tile('javascript:openPush()','📣','إرسال إشعار','إشعار على موبايلات المتبرعين أو الفريق');
+    t+=tile('javascript:openWg()','🍲','وجبة الخير','سجّل التبرعات والأسهم والمصروفات — والداشبورد يتحدّث لوحده');
   }
   t+=tile('javascript:openOrg()','🏛️','الجمعية','بيانات الإشهار واللائحة ومجلس الإدارة');
   t+=tile('#','🤝','الكفالات','كفالات الأسر والمتبرعين','soon','قريباً');
@@ -1131,6 +1140,68 @@ function obFlush(show){if(OB.busy||!PIN)return;obAll(function(L){if(!L.length)re
 function toast(t){var d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1D2B22;color:#fff;padding:10px 16px;border-radius:12px;z-index:98;font-size:14px;max-width:90%';document.body.appendChild(d);setTimeout(function(){d.remove()},4500)}
 window.addEventListener('online',function(){obFlush(false)});
 
+/* ===== وجبة الخير (الإدارة) — G_Wagba.gs ===== */
+var WGD=null;
+function wn(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})}
+function openWg(){show('s-wg');window.scrollTo(0,0);wgLoad()}
+function wgLoad(){$('wgBody').innerHTML='<div class="card spin">جاري التحميل…</div>';
+  call('wagbaGet',[PIN],function(d){WGD=d;var S=d.sheep;$('wgSum').innerHTML='🐄 '+wn(S.shares)+' سهم — '+S.done+' ذبيحة مكتملة من '+S.goal+(S.done<S.goal?' (الذبيحة '+S.curNo+': فاضل '+S.left+' سهم)':'')+'<br>🍱 الوجبات المتغطية: <b>'+wn(d.mealsCov)+'</b> من '+wn(d.mealsT)+' — 👥 '+d.donors+' متبرع — ⚙️ مصاريف التشغيل '+d.opPct+'%';wgTab()},
+   function(m){$('wgBody').innerHTML='<div class="card err">'+esc(/غير معروف|Unknown/.test(m)?'وجبة الخير محتاجة تحديث السيرفر (G_Wagba.gs) وتشغيل setupWagba مرة واحدة':m)+'</div>'})}
+function wgSel(id,arr,ph){return '<select id="'+id+'" class="tx">'+(ph?'<option value="">'+ph+'</option>':'')+arr.map(function(x){var v=Array.isArray(x)?x[0]:x,t=Array.isArray(x)?x[1]:x;return '<option value="'+esc(v)+'">'+esc(t)+'</option>'}).join('')+'</select>'}
+function wgF(lbl,h){return '<div class="f"><label class="l">'+lbl+'</label>'+h+'</div>'}
+function wgIn(id,ph,t){return '<input id="'+id+'" class="tx" '+(t==='n'?'inputmode="decimal" ':'')+(t==='d'?'type="date" value="'+new Date().toISOString().slice(0,10)+'" ':'')+'placeholder="'+(ph||'')+'">'}
+function wgTab(){if(!WGD)return;var t=(document.querySelector('input[name=wgTab]:checked')||{}).value||'add';({add:wgAddDraw,list:wgListDraw,stmt:wgStmtDraw,items:wgItemsDraw,set:wgSetDraw})[t]()}
+function wgAddDraw(){var k=(document.querySelector('input[name=wgK]:checked')||{}).value||'don';
+  var kinds=[['don','💚 تبرع'],['exp','🧾 مصروف / شراء'],['cook','🍳 صرف للطبخ'],['tr','🔁 تحويل بين الأفراد']];
+  var h='<div class="card"><div class="chips">'+kinds.map(function(x){return '<label class="chip"><input type="radio" name="wgK" value="'+x[0]+'"'+(x[0]===k?' checked':'')+' onchange="wgAddDraw()"><span>'+x[1]+'</span></label>'}).join('')+'</div><div style="margin-top:12px">';
+  var items=WGD.items.map(function(i){return [i.name,i.name+' ('+i.unit+')']}),P=WGD.people;
+  if(k==='don'){h+=wgF('التاريخ',wgIn('wD','', 'd'))+wgF('اسم المتبرع (اختياري)',wgIn('wDn','فاعل خير'))+
+     '<label class="chip" style="display:inline-block;margin-bottom:10px"><input type="checkbox" id="wDs"><span>اسمه يظهر في «آخر التبرعات» على الصفحة</span></label>'+
+     wgF('نوع التبرع',wgSel('wT',[['أسهم','🐄 أسهم ذبائح'],['عيني','📦 عيني (صنف)'],['نقدي','💵 نقدي']])+'<div id="wTx"></div>')+
+     wgF('وصل لمين',wgSel('wTo',P,'— اختار —'))+wgF('ملاحظات',wgIn('wN',''));
+  } else if(k==='exp'){h+=wgF('التاريخ',wgIn('wD','','d'))+wgF('النوع',wgSel('wT',[['شراء صنف','شراء صنف (بيدخل المخزن)'],['مصاريف تشغيل','مصاريف تشغيل (طباخين، رواتب، سكسك…)'],['أخرى','مصروفات أخرى']]))+
+     wgF('الصنف (لو شراء صنف)',wgSel('wI',items,'—'))+wgF('الكمية',wgIn('wQ','','n'))+wgF('المبلغ بالجنيه',wgIn('wA','','n'))+wgF('صرفه مين',wgSel('wBy',P,'— اختار —'))+wgF('البيان / ملاحظات',wgIn('wN','مثلاً: يومية الطباخين'));
+  } else if(k==='cook'){h+='<div class="msg" style="text-align:right;margin:0 0 8px">اللي بيطلع من المخزن للمطبخ — بيقلّل رصيد المخزن بس، ومش بيأثر على الداشبورد.</div>'+wgF('التاريخ',wgIn('wD','','d'))+wgF('الصنف',wgSel('wI',items,'— اختار —'))+wgF('الكمية',wgIn('wQ','','n'))+wgF('استلمه مين',wgIn('wBy','اسم المسؤول عن المطبخ'))+wgF('ملاحظات',wgIn('wN',''));
+  } else {h+=wgF('التاريخ',wgIn('wD','','d'))+wgF('من',wgSel('wF',P,'— اختار —'))+wgF('إلى',wgSel('wTo',P,'— اختار —'))+wgF('المبلغ',wgIn('wA','','n'))+wgF('ملاحظات',wgIn('wN',''))}
+  h+='<button class="btn" id="wGo" onclick="wgSave(\''+k+'\')">💾 حفظ</button><div id="wMsg"></div></div></div>';$('wgBody').innerHTML=h;
+  if(k==='don'){$('wT').onchange=wgDonX;wgDonX()}}
+function wgDonX(){var t=$('wT').value,items=WGD.items.map(function(i){return [i.name,i.name+' ('+i.unit+')']}),h='';
+  if(t==='أسهم')h=wgF('عدد الأسهم',wgIn('wQ','مثلاً 2','n'))+'<div class="msg" style="text-align:right;margin-top:-6px">المبلغ بيتحسب لوحده (السهم '+wn(WGD.set['سعر_السهم'])+' ج) — لو اختلف اكتبه:</div>'+wgF('المبلغ (اختياري)',wgIn('wA','','n'));
+  else if(t==='عيني')h=wgF('الصنف',wgSel('wI',items,'— اختار —'))+wgF('الكمية',wgIn('wQ','','n'));
+  else h=wgF('التبرع ده لإيه؟',wgSel('wI',[['وجبات','🍱 وجبات'],['مصاريف تشغيل','⚙️ مصاريف تشغيل'],['عام','عام']].concat(WGD.items.map(function(i){return [i.name,'صنف: '+i.name]}))))+wgF('المبلغ بالجنيه',wgIn('wA','','n'))+wgF('عدد الوجبات (لو وجبات — اختياري)',wgIn('wQ','بيتحسب من المبلغ لو سبته فاضي','n'));
+  $('wTx').innerHTML=h}
+function wgV(id){var e=$(id);return e?e.value.trim():''}
+function wgSave(k){var r={date:wgV('wD'),note:wgV('wN'),qty:wgV('wQ'),amount:wgV('wA'),item:wgV('wI')};
+  if(k==='don'){r.donor=wgV('wDn');r.showName=$('wDs').checked;r.type=wgV('wT');r.to=wgV('wTo')}
+  if(k==='exp'){r.type=wgV('wT');r.by=wgV('wBy')}if(k==='cook'){r.by=wgV('wBy')}if(k==='tr'){r.from=wgV('wF');r.to=wgV('wTo')}
+  $('wGo').disabled=true;$('wGo').textContent='جاري الحفظ…';
+  call('wagbaAdd',[PIN,k,r],function(){$('wgBody').innerHTML='';WGD=null;toast2('✅ اتسجّل — والداشبورد هيتحدّث خلال دقيقة');wgLoad()},
+   function(m){$('wGo').disabled=false;$('wGo').textContent='💾 حفظ';$('wMsg').innerHTML='<div class="err">'+esc(m)+'</div>'})}
+function toast2(m){var d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14532d;color:#fff;padding:10px 16px;border-radius:12px;z-index:99;font-weight:700';document.body.appendChild(d);setTimeout(function(){d.remove()},3000)}
+function wgListDraw(){var L=[['don','💚 التبرعات',function(x){return '<b>'+esc(x['المتبرع']||'فاعل خير')+'</b> — '+esc(x['النوع'])+': '+(x['النوع']==='عيني'?wn(x['الكمية'])+' '+esc(x['الصنف']):x['النوع']==='أسهم'?wn(x['الكمية'])+' سهم':esc(x['الصنف']))+(x['المبلغ']?' — '+wn(x['المبلغ'])+' ج':'')+'<br><small class="msg">'+esc(x['التاريخ'])+' — وصل لـ '+esc(x['وصل_لـ'])+(x['ملاحظات']?' — '+esc(x['ملاحظات']):'')+'</small>'}],
+   ['exp','🧾 المصروفات',function(x){return '<b>'+esc(x['النوع'])+(x['الصنف']?': '+esc(x['الصنف']):'')+'</b>'+(x['الكمية']?' — '+wn(x['الكمية']):'')+' — '+wn(x['المبلغ'])+' ج<br><small class="msg">'+esc(x['التاريخ'])+' — صرفه '+esc(x['صرفه'])+(x['ملاحظات']?' — '+esc(x['ملاحظات']):'')+'</small>'}],
+   ['cook','🍳 صرف للطبخ',function(x){return '<b>'+esc(x['الصنف'])+'</b> — '+wn(x['الكمية'])+'<br><small class="msg">'+esc(x['التاريخ'])+(x['صرفه']?' — '+esc(x['صرفه']):'')+'</small>'}],
+   ['tr','🔁 التحويلات',function(x){return '<b>'+esc(x['من'])+' ← '+esc(x['إلى'])+'</b> — '+wn(x['المبلغ'])+' ج<br><small class="msg">'+esc(x['التاريخ'])+'</small>'}]];
+  $('wgBody').innerHTML=L.map(function(g){var a=WGD[g[0]]||[];return '<div class="card"><h2>'+g[1]+' <small class="msg">('+a.length+')</small></h2>'+(a.length?a.map(function(x){return '<div style="display:flex;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:8px 0"><div>'+g[2](x)+'</div><button style="border:0;background:none;color:var(--red);font-size:18px" title="حذف" onclick="wgDel(\''+g[0]+'\',\''+esc(x['المعرّف'])+'\')">🗑</button></div>'}).join(''):'<div class="msg">لسه مفيش</div>')+'</div>'}).join('')}
+function wgDel(k,id){if(!confirm('تحذف السطر ده؟'))return;call('wagbaDel',[PIN,k,id],function(){toast2('اتحذف');wgLoad()},function(m){alert(m)})}
+function wgStmtDraw(){$('wgBody').innerHTML='<div class="card">'+wgF('الاسم',wgSel('wsN',WGD.people))+'<div style="display:flex;gap:8px"><div style="flex:1">'+wgF('من',wgIn('wsF','','d'))+'</div><div style="flex:1">'+wgF('إلى',wgIn('wsT','','d'))+'</div></div><button class="btn" onclick="wgStmt()">🧾 اعرض الكشف</button></div><div id="wsOut"></div>';$('wsF').value=''}
+function wgStmt(){$('wsOut').innerHTML='<div class="card spin">جاري…</div>';call('wagbaStmt',[PIN,wgV('wsN'),wgV('wsF'),wgV('wsT')],function(d){
+  var row=function(a){return '<tr>'+a.map(function(x){return '<td style="padding:4px 6px;border-bottom:1px solid var(--line)">'+x+'</td>'}).join('')+'</tr>'};
+  $('wsOut').innerHTML='<div class="card" id="wsCard"><h2 style="color:var(--g)">🧾 كشف حساب وجبة الخير — '+esc(d.name)+'</h2><div class="msg" style="text-align:right">'+(d.from||d.to?'من '+esc(d.from||'البداية')+' إلى '+esc(d.to||'النهارده'):'كل المدة')+'</div>'+
+   '<div style="background:#E3F4EA;border-radius:12px;padding:10px;margin:8px 0;font-size:18px;font-weight:800;color:var(--g)">💰 الرصيد اللي معاه دلوقتي: '+wn(d.balance)+' ج</div>'+
+   '<table style="width:100%;border-collapse:collapse;font-size:14px">'+row(['وصله نقدي وأسهم','<b>'+wn(d.pCash)+' ج</b>'])+row(['تحويلات وصلته','<b>'+wn(d.pTrIn)+' ج</b>'])+row(['تحويلات بعتها','<b>'+wn(d.pTrOut)+' ج</b>'])+row(['صرف','<b>'+wn(d.pExp)+' ج</b>'])+'</table>'+
+   '<h3 style="margin-top:12px">💚 اللي وصله ('+d.don.length+')</h3><table style="width:100%;border-collapse:collapse;font-size:13px">'+d.don.map(function(x){return row([esc(x.d),esc(x.n),esc(x.t)+(x.t==='عيني'?': '+wn(x.q)+' '+esc(x.i):x.t==='أسهم'?': '+wn(x.q)+' سهم':': '+esc(x.i)),x.a?wn(x.a)+' ج':'—'])}).join('')+'</table>'+
+   '<h3 style="margin-top:12px">🧾 اللي صرفه ('+d.exp.length+')</h3><table style="width:100%;border-collapse:collapse;font-size:13px">'+d.exp.map(function(x){return row([esc(x.d),esc(x.t)+(x.i?': '+esc(x.i):''),esc(x.note||''),wn(x.a)+' ج'])}).join('')+'</table>'+
+   (d.tr.length?'<h3 style="margin-top:12px">🔁 التحويلات</h3><table style="width:100%;border-collapse:collapse;font-size:13px">'+d.tr.map(function(x){return row([esc(x.d),esc(x.f)+' ← '+esc(x.t),wn(x.a)+' ج'])}).join('')+'</table>':'')+
+   '<div class="msg">اعمل سكرين وابعته — أو اطبع</div></div>'},function(m){$('wsOut').innerHTML='<div class="card err">'+esc(m)+'</div>'})}
+function wgItemsDraw(){$('wgBody').innerHTML='<div class="card"><h2>📦 الأصناف — المطلوب والواصل والمخزن</h2><div class="msg" style="text-align:right">«الواصل» = عيني + اللي اتشرى + النقدي المخصص للصنف. «المخزن» = الواصل − اللي اتصرف للطبخ. عدّل المطلوب أو الصورة أو السعر من هنا.</div>'+
+  WGD.items.map(function(i,k){return '<div style="border-top:1px solid var(--line);padding:8px 0"><b>'+esc(i.name)+'</b> <small class="msg">('+esc(i.unit)+')</small> — واصل '+wn(i.got)+' من '+wn(i.req)+' ('+i.pct+'%) — يكفي '+wn(i.meals)+' وجبة — <b>المخزن: '+wn(i.stock)+'</b>'+
+   '<div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input class="tx" style="flex:1;min-width:90px" id="wiR'+k+'" inputmode="decimal" value="'+i.req+'" title="المطلوب"><input class="tx" style="flex:1;min-width:80px" id="wiP'+k+'" inputmode="decimal" value="'+i.price+'" title="سعر الوحدة"><input class="tx" style="flex:3;min-width:160px" dir="ltr" id="wiI'+k+'" value="'+esc(i.img)+'" placeholder="لينك الصورة https://"><label class="chip"><input type="checkbox" id="wiS'+k+'"'+(i.show?' checked':'')+'><span>يظهر</span></label></div></div>'}).join('')+
+  '<button class="btn" onclick="wgItemsSave()">💾 حفظ الأصناف</button><div class="msg">الخانات: المطلوب — سعر الوحدة — لينك الصورة</div></div>'}
+function wgItemsSave(){var it=WGD.items.map(function(i,k){return {name:i.name,unit:i.unit,req:wgV('wiR'+k),price:wgV('wiP'+k),img:wgV('wiI'+k),show:$('wiS'+k).checked}});
+  call('wagbaSave',[PIN,null,it],function(){toast2('✅ اتحفظت الأصناف');wgLoad()},function(m){alert(m)})}
+function wgSetDraw(){var S=WGD.set,K=Object.keys(S);$('wgBody').innerHTML='<div class="card"><h2>⚙️ إعدادات وجبة الخير</h2>'+K.map(function(k,i){return wgF(esc(k.replace(/_/g,' ')),'<input class="tx" id="wsS'+i+'" value="'+esc(S[k])+'">')}).join('')+'<button class="btn" onclick="wgSetSave()">💾 حفظ الإعدادات</button><div class="msg">«يظهر» = نعم عشان الداشبورد يظهر أول الصفحة العامة. «تشغيل المطلوب» مش بيظهر للناس — بتظهر النسبة بس.</div></div>'}
+function wgSetSave(){var S={};Object.keys(WGD.set).forEach(function(k,i){S[k]=wgV('wsS'+i)});call('wagbaSave',[PIN,S,null],function(){toast2('✅ اتحفظت الإعدادات');wgLoad()},function(m){alert(m)})}
 /* ===== إرسال إشعار (الإدارة) ===== */
 function openPush(){show('s-push');window.scrollTo(0,0);$('puMsg').innerHTML='';puHist()}
 function puSend(){var t=$('puT').value.trim(),b=$('puB').value.trim(),l=$('puL').value.trim(),a=$('puA').value;

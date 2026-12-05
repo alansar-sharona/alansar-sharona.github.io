@@ -213,6 +213,46 @@ footer a{color:var(--gold2)}
 @media (display-mode: standalone){.ntop .staff{display:none!important}}
 html.inapp .ntop .staff{display:none!important}
 </style>
+<style>
+/* ===== داشبورد وجبة الخير ===== */
+#wagba{display:none;padding:14px 0 6px;background:#f4f7f4}
+#wagba .wlive{background:#c0392b;color:#fff;border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;align-items:center;font-weight:700;font-size:15px}
+#wagba .wlive a{color:#fff;background:rgba(255,255,255,.2);padding:3px 12px;border-radius:8px;text-decoration:none;white-space:nowrap}
+#wagba h2.wt{font-size:22px;color:var(--g);margin:14px 0 8px}
+#wagba .wk{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#wagba .wk div{background:#fff;border-radius:12px;padding:10px 12px;border:1px solid #e3ece5}
+#wagba .wk span{display:block;font-size:13px;color:var(--mut)}
+#wagba .wk b{display:block;font-size:24px;color:var(--g);font-family:Cairo,sans-serif;line-height:1.3}
+#wagba .wk small{color:#7a8a7f;font-size:12px}
+#wagba .wc{background:#fff;border:1px solid #e3ece5;border-radius:14px;padding:12px;margin-top:10px}
+#wagba .wbar{height:12px;background:#e8efe9;border-radius:6px;overflow:hidden}
+#wagba .wbar i{display:block;height:100%;border-radius:6px}
+#wagba .wsheep{display:grid;grid-template-columns:190px 1fr;gap:12px;align-items:center}
+#wagba .wsheep img{width:100%;height:120px;object-fit:cover;border-radius:10px}
+#wagba .wsq{display:flex;gap:4px;margin-top:10px}
+#wagba .wsq span{flex:1;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+#wagba .wit{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#wagba .wi{background:#fff;border:1px solid #e3ece5;border-radius:14px;overflow:hidden}
+#wagba .wi .im{height:120px;background:#fff center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:44px}
+#wagba .wi .b{padding:8px 10px}
+#wagba .wi .t{display:flex;justify-content:space-between;gap:6px;font-weight:700;align-items:baseline}
+#wagba .wi .t small{font-weight:400;color:#7a8a7f;font-size:11px}
+#wagba .wi .m{font-size:12.5px}
+#wagba .wi .l{margin-top:3px;font-size:13.5px;font-weight:700;color:var(--g)}
+#wagba .wdon{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#wagba .wd{background:#fff;border:1px solid #e3ece5;border-radius:14px;overflow:hidden;text-align:center}
+#wagba .wd .im{height:120px;background:#eee center/cover no-repeat}
+#wagba .wd .b{padding:10px}
+#wagba .wcnt{display:flex;justify-content:center;align-items:center;gap:12px;margin:8px 0}
+#wagba .wcnt button{width:38px;height:38px;border-radius:50%;border:2px solid #1f8a4c;background:#fff;font-size:22px;line-height:1;color:#1f8a4c;cursor:pointer}
+#wagba .wcnt b{font-size:24px;min-width:46px;font-family:Cairo,sans-serif}
+#wagba .wgo{display:block;width:100%;border:0;border-radius:10px;padding:10px;font:700 15px Cairo,sans-serif;color:#fff;background:#1f8a4c;cursor:pointer;text-decoration:none}
+#wagba select{width:100%;padding:7px;font:15px 'Noto Sans Arabic',sans-serif;border-radius:8px;border:1px solid #cfd8d2;margin:8px 0 0}
+#wagba .wlat{display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:14px}
+#wagba .wnote{font-size:13px;color:var(--mut);margin-top:6px;min-height:1em}
+#wagba .wcr{font-size:11px;color:#9aa79e;margin-top:8px}
+@media(max-width:760px){#wagba .wk{grid-template-columns:repeat(2,1fr)}#wagba .wit{grid-template-columns:repeat(2,1fr)}#wagba .wdon{grid-template-columns:1fr}#wagba .wsheep{grid-template-columns:1fr}#wagba .wsheep img{height:150px}#wagba .wlat{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <nav><div class="wrap">
@@ -221,6 +261,31 @@ html.inapp .ntop .staff{display:none!important}
 </div>
 <div class="nl"><a href="#programs"><i>🤲</i>أنشطتنا</a><a href="#live"><i>📊</i>آخر التوزيعات</a><a href="#story"><i>🍲</i>وجبة الخير</a><a href="#help"><i>💚</i>ساهم معنا</a><a href="#news"><i>📷</i>المعرض</a><a href="#about"><i>🏛️</i>عن الجمعية</a><a href="#board" id="nBoard" style="display:none"><i>👥</i>المجلس</a><a href="#feedback"><i>💬</i>شكاوي ومقترحات</a><a href="#contact"><i>📞</i>تواصل</a></div>
 </nav>
+
+<section id="wagba"><div class="wrap">
+  <div class="wlive"><span>🔴 البث المباشر على فيسبوك <span id="wgDays"></span> 8 م مصر / 9 م السعودية</span><span><span id="wgCd"></span> <a id="wgLive" href="#" target="_blank" rel="noopener">افتح صفحة البث</a></span></div>
+  <h2 class="wt" id="wgTitle">مشروع وجبة الخير</h2>
+  <div class="wk" id="wgK"></div>
+  <div class="wc wsheep"><img src="https://commons.wikimedia.org/wiki/Special:FilePath/Cows_on_German_sleeper_dike.jpg?width=480" alt="الذبائح" loading="lazy"><div id="wgSheep"></div></div>
+  <h2 class="wt" style="font-size:18px">الأصناف — كل صنف يكفي كام وجبة</h2>
+  <div class="wit" id="wgItems"></div>
+  <div class="wc" id="wgOp"></div>
+  <h2 class="wt" style="font-size:18px">ساهم دلوقتي</h2>
+  <div class="wdon">
+    <div class="wd"><div class="im" style="background-image:url(img/wagba/meal.jpg)"></div><div class="b"><b>🍱 اتبرع بوجبة أو أكتر</b><div style="font-size:12.5px;color:var(--mut)">الوجبة <span id="wgMP">75</span> ج</div>
+      <div class="wcnt"><button aria-label="زود" onclick="wgCh('m',1)">+</button><b id="wgM">10</b><button aria-label="قلل" onclick="wgCh('m',-1)">−</button></div>
+      <div style="font:700 20px Cairo,sans-serif;margin-bottom:8px" id="wgMT"></div><button class="wgo" onclick="wgMeal(this)">💳 حوّل على InstaPay</button><div class="wnote" id="wgMN"></div></div></div>
+    <div class="wd" style="border:2px solid #1f8a4c"><div class="im" style="background-image:url(https://commons.wikimedia.org/wiki/Special:FilePath/Cows_on_German_sleeper_dike.jpg?width=480)"></div><div class="b"><b>🐄 اتبرع بسهم أو أكتر</b><div style="font-size:12.5px;color:var(--mut)">السهم <span id="wgSP">500</span> ج</div>
+      <div class="wcnt"><button aria-label="زود" onclick="wgCh('s',1)">+</button><b id="wgS">1</b><button aria-label="قلل" onclick="wgCh('s',-1)">−</button></div>
+      <div style="font:700 20px Cairo,sans-serif;margin-bottom:8px" id="wgST"></div><button class="wgo" style="background:#0866ff" onclick="wgShare()">احجز سهمك على ماسنجر</button><div class="wnote" id="wgSN"></div></div></div>
+    <div class="wd"><div class="im" style="background-image:url(img/wagba/rice.jpg)"></div><div class="b"><b>📦 اتبرع بأصناف أخرى</b><div style="font-size:12.5px;color:var(--mut)">أرز، زيت، مكرونة، أطباق…</div>
+      <select id="wgIt" onchange="wgCh('k',0)"></select>
+      <div class="wcnt"><button aria-label="زود" onclick="wgCh('k',1)">+</button><b id="wgKq">10</b><button aria-label="قلل" onclick="wgCh('k',-1)">−</button></div>
+      <button class="wgo" style="background:#25d366" onclick="wgWa()">💬 ابعت على واتساب</button></div></div>
+  </div>
+  <div class="wc wlat"><div><b>💚 آخر التبرعات</b><div id="wgLat" style="line-height:1.9"></div></div><div><b>💳 أرقام التبرع</b><div style="line-height:1.9">InstaPay (لوجبة الخير بس): <b dir="ltr">01113633101</b><br>فودافون: <b>01095671842</b> · اتصالات: <b>01124028641</b></div></div></div>
+  <div class="wcr" id="wgCr"></div>
+</div></section>
 
 <header class="hero"><div class="wrap">
   <div>
@@ -591,6 +656,47 @@ function fbSend(e){e.preventDefault();var out=document.getElementById('fbOut'),b
 (function(){var L=[].slice.call(document.querySelectorAll('.nl a'));if(!('IntersectionObserver' in window))return;
   var io=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){L.forEach(function(a){var on=a.getAttribute('href')==='#'+en.target.id;a.classList.toggle('on',on);if(on&&a.scrollIntoView&&window.innerWidth<820)a.parentNode.scrollTo({left:a.offsetLeft-a.parentNode.clientWidth/2+a.clientWidth/2,behavior:'smooth'})})}})},{rootMargin:'-40% 0px -55% 0px'});
   L.forEach(function(a){var t=document.querySelector(a.getAttribute('href'));if(t)io.observe(t)})})();
+</script>
+<script>
+/* ===== داشبورد وجبة الخير (wagbaPub) — مفيش أي مبالغ مجمّعة بتظهر هنا ===== */
+var WG=null,WGV={m:10,s:1,k:10};
+function wgN(n){return Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2})}
+function wgDraw(d){WG=d;if(!d||!d.show)return;var e=function(i){return document.getElementById(i)};e('wagba').style.display='block';
+  var nl=document.querySelector('.nl');if(nl&&!document.getElementById('nWagba')){var a=document.createElement('a');a.href='#wagba';a.id='nWagba';a.innerHTML='<i>🔴</i>بث وجبة الخير';nl.insertBefore(a,nl.firstChild)}
+  e('wgTitle').textContent=d.title||'مشروع وجبة الخير';e('wgLive').href=d.live.url||'#';e('wgDays').textContent=d.live.days?'('+d.live.days.replace(/،/g,' – ')+')':'';
+  var S=d.sheep;
+  e('wgK').innerHTML='<div><span>الذبائح</span><b>'+S.done+' من '+S.goal+'</b><small>'+wgN(S.shares)+' سهم من '+wgN(S.total)+'</small></div><div><span>الوجبات المستهدفة</span><b>'+wgN(d.mealsT)+'</b><small>'+wgN(d.perDay)+' وجبة × '+d.days+' يوم</small></div><div><span>الوجبات المتغطية</span><b>'+wgN(d.mealsCov)+'</b><small>على قد أقل صنف</small></div><div><span>عدد المتبرعين</span><b>'+wgN(d.donors)+'</b><small>آخر تحديث '+pe(String(d.at).slice(11))+'</small></div>';
+  var full=S.done>=S.goal,sq='';for(var i=1;i<=S.goal;i++){var c=i<=S.done?'background:#1f8a4c;color:#fff':i===S.curNo&&!full?'background:#fde9c4;color:#a86b00':'background:#e8efe9;color:#9aa79e';sq+='<span style="'+c+'">'+i+'</span>'}
+  e('wgSheep').innerHTML='<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-weight:700"><span>🐄 الذبائح — السهم '+wgN(d.sharePrice)+' ج، والذبيحة '+S.per+' سهم</span><span>'+S.done+' '+(S.done===1?'ذبيحة مكتملة':'ذبائح مكتملة')+'</span></div>'+
+    (full?'<div style="margin:8px 0;font-weight:700;color:#1f8a4c">✔ اكتملت كل الذبائح — جزاكم الله خيرًا</div>':'<div style="margin:8px 0 4px;font-weight:700;color:#d68a00">الذبيحة رقم '+S.curNo+': '+S.cur+' سهم من '+S.per+' — فاضل '+S.left+' سهم</div><div class="wbar"><i style="width:'+Math.round(S.cur/S.per*100)+'%;background:#d68a00"></i></div>')+'<div class="wsq">'+sq+'</div>';
+  var low=Math.min.apply(null,d.items.map(function(x){return x.pct}).concat([100]));
+  e('wgItems').innerHTML=d.items.map(function(x){var warn=x.pct<100&&x.pct<=Math.max(low,50),col=x.pct>=100?'#1f8a4c':warn?'#d68a00':'#1f8a4c',ic=x.money?'🧂':'📦';
+    return '<div class="wi"><div class="im" style="'+(x.img?'background-image:url('+pe(x.img)+')':'background:#f2f5f2')+'">'+(x.img?'':ic)+'</div><div class="b"><div class="t">'+pe(x.name)+(x.money?'<small>'+x.pct+'%</small>':'<small>'+wgN(x.got)+' من '+wgN(x.req)+' '+pe(x.unit)+'</small>')+'</div>'+
+      '<div class="wbar" style="height:9px;margin:7px 0 4px"><i style="width:'+x.pct+'%;background:'+col+'"></i></div>'+
+      '<div class="m" style="color:'+(warn?'#d68a00':'var(--mut)')+'">يكفي '+wgN(x.meals)+' وجبة'+(warn?' — ناقص':'')+'</div>'+
+      (x.pct>=100?'<div class="l">✔ اكتمل</div>':x.money?'<div class="l">متبقي '+(100-x.pct)+'%</div>':'<div class="l">متبقي: '+wgN(x.left)+' '+pe(x.unit)+'</div>')+'</div></div>'}).join('');
+  e('wgOp').innerHTML='<div style="display:flex;justify-content:space-between;font-weight:700"><span>⚙️ مصاريف تشغيل ومصاريف أخرى</span><span>'+d.opPct+'%</span></div><div class="wbar" style="margin-top:8px"><i style="width:'+d.opPct+'%;background:#d68a00"></i></div>';
+  e('wgMP').textContent=wgN(d.mealPrice);e('wgSP').textContent=wgN(d.sharePrice);
+  var its=d.items.filter(function(x){return !x.money&&x.pct<100}).sort(function(a,b){return a.pct-b.pct});
+  e('wgIt').innerHTML=its.map(function(x,i){return '<option value="'+i+'">'+pe(x.name)+' ('+pe(x.unit)+')'+(i===0?' — الأكتر احتياجًا':'')+'</option>'}).join('')||'<option>كل الأصناف اكتملت 💚</option>';WG.its=its;
+  e('wgLat').innerHTML=(d.latest||[]).map(function(x){return pe(x.n)+' — '+pe(x.w)}).join('<br>')||'<span style="color:var(--mut)">لسه مفيش</span>';
+  e('wgCr').textContent='صور المكرونة والأطباق والعجول: Wikimedia Commons (Ragesoss — SKopp — Uberprutser، رخصة CC BY-SA).';
+  wgCh('m',0);wgCh('s',0);wgCh('k',0);wgCd();clearInterval(window.WGT);window.WGT=setInterval(wgCd,1000)}
+function wgCh(k,dv){var el={m:'wgM',s:'wgS',k:'wgKq'}[k];WGV[k]=Math.max(1,WGV[k]+dv);document.getElementById(el).textContent=WGV[k];
+  if(WG){document.getElementById('wgMT').textContent=wgN(WGV.m*WG.mealPrice)+' ج';document.getElementById('wgST').textContent=wgN(WGV.s*WG.sharePrice)+' ج'}}
+function wgCopy(t,ok){if(navigator.clipboard)navigator.clipboard.writeText(t).then(ok,ok);else ok()}
+function wgMeal(b){var amt=WGV.m*WG.mealPrice;wgCopy('01113633101',function(){document.getElementById('wgMN').innerHTML='✅ اتنسخ رقم InstaPay <b dir="ltr">01113633101</b> — حوّل <b>'+wgN(amt)+' ج</b> وابعت صورة التحويل للجمعية'})}
+function wgShare(){var t='السلام عليكم، عايز أتبرع بـ '+WGV.s+' سهم في ذبائح وجبة الخير ('+wgN(WGV.s*WG.sharePrice)+' ج)';
+  wgCopy(t,function(){document.getElementById('wgSN').textContent='✅ اتنسخت رسالتك — الصقها في ماسنجر وابعتها';setTimeout(function(){window.open(WG.sharesUrl,'_blank','noopener')},500)})}
+function wgWa(){var x=WG.its&&WG.its[Number(document.getElementById('wgIt').value)];var t='السلام عليكم، عايز أتبرع لوجبة الخير'+(x?' بـ '+WGV.k+' '+x.unit+' '+x.name:'');window.open('https://wa.me/'+WG.wa+'?text='+encodeURIComponent(t),'_blank','noopener')}
+function wgCd(){if(!WG)return;var L=WG.live,DN=['الأحد','الاتنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  var now=new Date(),p={};new Intl.DateTimeFormat('en-US',{timeZone:'Africa/Cairo',hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).formatToParts(now).forEach(function(x){p[x.type]=Number(x.value)});
+  var off=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-now.getTime(),out='';
+  for(var i=0;i<8&&!out;i++){var dd=new Date(Date.UTC(p.year,p.month-1,p.day+i,L.hour,0,0)),dn=DN[dd.getUTCDay()];if(L.days.indexOf(dn)<0)continue;
+    var diff=dd.getTime()-off-now.getTime();if(i===0&&diff<=0&&diff>-3600e3){out='🔴 البث شغال دلوقتي';break}if(diff<=0)continue;
+    var h=Math.floor(diff/3600e3),m=Math.floor(diff%3600e3/60e3),s=Math.floor(diff%60e3/1e3),f=function(n){return ('0'+n).slice(-2)};out=(i>1?'البث الجاي يوم '+dn+' — بعد ':'البث الجاي بعد ')+f(h)+':'+f(m)+':'+f(s)}
+  document.getElementById('wgCd').textContent=out}
+pubCall('wagbaPub').then(wgDraw).catch(function(){});
 </script>
 <script>
 if(window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches)document.documentElement.classList.add('inapp');
