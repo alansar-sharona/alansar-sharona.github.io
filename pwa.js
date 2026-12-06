@@ -22,6 +22,19 @@
     document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') chk(); });
     setInterval(chk, 30 * 60 * 1000);
   }
+  /* عدّاد التثبيت: لما التطبيق يتفتح من أيقونته (مش من المتصفح) بيبلّغ السيرفر مرة في اليوم — من غير أي بيانات شخصية */
+  A.seen = function () {
+    try {
+      if (!A.standalone() || !C.api) return;
+      var k = 'ansar_app_id_' + (C.kind || 'donor'), id = localStorage.getItem(k), today = new Date().toISOString().slice(0, 10);
+      if (!id) { id = 'a' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem(k, id); }
+      if (localStorage.getItem(k + '_d') === today) return;
+      var os = A.ios ? 'آيفون' : (/android/i.test(navigator.userAgent) ? 'أندرويد' : 'كمبيوتر');
+      fetch(C.api, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'appSeen', args: [id, C.kind || 'donor', os] }) })
+        .then(function (r) { return r.json(); }).then(function (j) { if (j && j.ok) localStorage.setItem(k + '_d', today); }).catch(function () {});
+    } catch (e) {}
+  };
+  setTimeout(function () { A.seen(); }, 4000);
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferred = e; A.refresh(); });
   window.addEventListener('appinstalled', function () { deferred = null; A.refresh(); });
   A.canInstall = function () { return !A.standalone() && (!!deferred || A.ios || /android/i.test(navigator.userAgent)); };

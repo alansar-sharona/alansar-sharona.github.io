@@ -141,7 +141,34 @@ function pushStats(pin) {
       return { dt: r[0] instanceof Date ? fmt_(r[0], 'dd/MM/yyyy hh:mm a') : String(r[0]), by: String(r[1]), aud: String(r[2]), title: String(r[3]), body: String(r[4]), sent: Number(r[6]) || 0 };
     });
   }
-  return { donors: d, team: t, log: log };
+  return { donors: d, team: t, log: log, apps: appStats_() };
+}
+/* ---------- عدّاد اللي نزّلوا التطبيق ----------
+ * appSeen (من غير PIN): التطبيق بيبلّغ مرة في اليوم لما يتفتح من أيقونته. id عشوائي على الجهاز — مفيش بيانات شخصية. */
+var PU_APPS = 'أجهزة_التطبيق', PU_APPS_HDR = ['المعرّف', 'التطبيق', 'الجهاز', 'أول_مرة', 'آخر_مرة', 'مرات_الفتح'];
+function appSeen(id, kind, os) {
+  id = String(id || '').replace(/[^a-z0-9]/gi, '').slice(0, 40); if (id.length < 8) throw new Error('معرّف غلط');
+  kind = kind === 'team' ? 'فريق' : 'متبرع'; os = ['آيفون', 'أندرويد', 'كمبيوتر'].indexOf(os) >= 0 ? os : 'غير معروف';
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(5000)) return 'مشغول';
+  try {
+    var sh = puSheet_(PU_APPS, PU_APPS_HDR), now = new Date(), n = sh.getLastRow();
+    var ids = n > 1 ? sh.getRange(2, 1, n - 1, 1).getValues() : [];
+    for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === id) {
+      var c = sh.getRange(i + 2, 6); sh.getRange(i + 2, 5).setValue(now); c.setValue((Number(c.getValue()) || 0) + 1); return 'تمام';
+    }
+    sh.appendRow([id, kind, os, now, now, 1]); return 'تمام';
+  } finally { lock.releaseLock(); }
+}
+function appStats_() {
+  var o = { donor: 0, team: 0, ios: 0, android: 0, week: 0 }, sh = ss_().getSheetByName(PU_APPS);
+  if (!sh || sh.getLastRow() < 2) return o;
+  var wk = new Date().getTime() - 7 * 864e5;
+  sh.getRange(2, 1, sh.getLastRow() - 1, 6).getValues().forEach(function (r) {
+    if (!r[0]) return; if (r[1] === 'فريق') o.team++; else o.donor++;
+    if (r[2] === 'آيفون') o.ios++; else if (r[2] === 'أندرويد') o.android++;
+    if (r[4] instanceof Date && r[4].getTime() >= wk) o.week++;
+  });
+  return o;
 }
 function setupPush() {
   puSheet_(PU.T_DEV, PU.DEV_HDR); puSheet_(PU.T_LOG, PU.LOG_HDR);
