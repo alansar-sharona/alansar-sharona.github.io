@@ -41,7 +41,8 @@
   A.install = function () {
     if (deferred) { deferred.prompt(); deferred.userChoice.then(function () { deferred = null; A.refresh(); }); return; }
     if (A.ios) alert('على الآيفون:\n1) دوس زرار المشاركة ⬆️ اللي تحت في Safari\n2) اختار «إضافة إلى الشاشة الرئيسية»\n3) دوس «إضافة»');
-    else alert('من قايمة المتصفح ⋮ فوق، اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»');
+    else alert('من قايمة المتصفح ⋮ فوق، انزل لتحت في القايمة واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية» (بيبقى تحت «تكبير/تصغير» و«ترجمة»).' +
+      (/xiaomi|redmi|poco|mi \d|miui/i.test(navigator.userAgent) ? '\n\nموبايلات شاومي/ريدمي: لو اختارتها والأيقونة ما ظهرتش، افتح الإعدادات ← التطبيقات ← Chrome ← الأذونات ← فعّل «اختصارات الشاشة الرئيسية»، وجرّب تاني.' : ''));
   };
   A.pushConfigured = function () { return !!(FCM.apiKey && FCM.vapidKey); };
   A.pushSupported = function () { return 'Notification' in window && 'serviceWorker' in navigator && 'PushManager' in window; };
