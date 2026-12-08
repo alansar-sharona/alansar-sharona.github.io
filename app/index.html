@@ -422,6 +422,15 @@ function fOpenLocal(i){var f=FL[i];if(!f)return;var p=f.pf||{};$('fList').classL
     '<div class="msg" style="text-align:right;color:var(--o)">📴 من غير نت — بيانات مختصرة من النسخة المحفوظة على الموبايل</div>'+
     '<div class="kv">'+row('المنطقة',p.region)+row('عدد الأفراد',p.members)+row('التصنيف',p.grade)+row('الهاتف',p.phone)+row('العنوان',p.address)+row('آخر 4 من الرقم القومي',p.nid4)+row('ملاحظات',p.note)+'</div>'+
     '<div class="ra" style="margin-top:10px"><button class="p" onclick="rfOpen();$(\'rfQ\').value=\''+esc(f.fn)+'\';rfStart()">📝 بحث تحديث للأسرة دي</button><button onclick="$(\'fCard\').classList.add(\'hide\');$(\'fList\').classList.remove(\'hide\')">→ رجوع للنتايج</button></div></div>'}
+function fPhotos(fn,nid){var b=$('fPh');b.innerHTML='<div class="msg">جاري التحميل…</div>';
+  call('resPrevData',[PIN,fn,nid],function(d){if(!d||!d.found){b.innerHTML='<div class="msg">مفيش بحث في كوبو للأسرة دي</div>';return}var L=[];
+    walk(RSPEC.items,function(f){if(f.k!=='image')return;for(var k in d.sub)if((k===f.n||/\/[^\/]+$/.test(k)&&k.split('/').pop()===f.n)&&d.sub[k])L.push({l:f.l,v:String(d.sub[k])})});
+    if(!L.length){b.innerHTML='<div class="msg">آخر بحث ('+esc(d.date||'')+') مفيهوش صور</div>';return}
+    b.innerHTML='<div class="msg" style="text-align:right">من آخر بحث: '+esc(d.date||'')+(d.by?' — '+esc(d.by):'')+' ('+L.length+' صورة) — دوس على الصورة تفتحها كبيرة</div><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px">'+L.map(function(x,i){return '<div style="text-align:center;font-size:12px"><div id="fPh'+i+'" class="msg">…</div>'+esc(x.l)+'</div>'}).join('')+'</div>';
+    L.forEach(function(x,i){call('resPhoto',[PIN,d.id,x.v,'small'],function(p){var e=$('fPh'+i);if(e)e.innerHTML='<img src="data:'+esc(p.mime)+';base64,'+p.b64+'" style="width:100%;border-radius:8px;cursor:pointer" onclick="fBig(\''+esc(d.id)+'\',\''+esc(x.v)+'\')">'},function(m){var e=$('fPh'+i);if(e)e.innerHTML='<span class="err">'+esc(m)+'</span>'})})},
+   function(m){b.innerHTML='<div class="err">'+esc(m)+'</div>'})}
+function fBig(id,v){var w=window.open('','_blank');if(w)w.document.write('<p style="font-family:sans-serif;text-align:center">جاري التحميل…</p>');
+  call('resPhoto',[PIN,id,v,''],function(p){var u='data:'+p.mime+';base64,'+p.b64;if(w)w.document.body.innerHTML='<img src="'+u+'" style="max-width:100%"><p style="text-align:center"><a download="'+v+'" href="'+u+'">⬇️ تحميل الصورة</a></p>'},function(m){if(w)w.document.body.textContent=m})}
 function fOpen(fn,okMsg){$('fList').classList.add('hide');var c=$('fCard');c.classList.remove('hide');c.innerHTML='<div class="card spin">جاري تحميل الملف…</div>';
   call('famGet',[PIN,fn],function(d){var f=d.f;FF=f;
     function g(t,keys){var r=keys.map(function(k){var v=f[k[0]];return v?'<div><b>'+k[1]+'</b><span>'+esc(v)+'</span></div>':''}).join('');return r?'<h3>'+t+'</h3><div class="kv">'+r+'</div>':''}
@@ -437,6 +446,7 @@ function fOpen(fn,okMsg){$('fList').classList.add('hide');var c=$('fCard');c.cla
       g('السكن والعنوان',[['المنطقة','المنطقة'],['منطقة_التوزيع','منطقة التوزيع'],['العنوان_الوصفي','العنوان'],['الشارع_الحارة','الشارع/الحارة'],['علامة_مميزة','علامة مميزة'],['نوع_السكن','نوع السكن'],['قيمة_الإيجار','الإيجار'],['عدد_الغرف','الغرف'],['حالة_المبنى','حالة المبنى'],['السقف','السقف'],['الحوائط','الحوائط'],['المرافق','المرافق'],['كماليات_السكن','كماليات']])+
       g('الدخل',[['راتب_معاش','راتب/معاش'],['تأمينات','تأمينات'],['مساعدات_الشئون','الشئون'],['حياة_كريمة','حياة كريمة'],['أيتام_أرامل','أيتام/أرامل'],['نفقة','نفقة'],['تكافل_وكرامة','تكافل وكرامة'],['دخل_آخر','دخل آخر'],['مجموع_الإيرادات','مجموع الإيرادات'],['مجموع_الالتزامات','الالتزامات'],['صافي_الدخل','صافي الدخل']])+
       g('الملف',[['مصدر_الترشيح','مصدر الترشيح'],['اسم_المرشح','المرشِّح'],['رقم_ملف_قريب_مسجل','قريب مسجل'],['تاريخ_آخر_بحث','آخر بحث'],['موعد_البحث_القادم','البحث القادم'],['تاريخ_آخر_تحديث','آخر تحديث'],['ملاحظات','ملاحظات']])+
+      (d.full?'<h3>📷 صور ومرفقات آخر بحث</h3><div id="fPh"><button class="btn" style="background:#fff;color:var(--g);border:2px solid var(--g)" onclick="fPhotos(\''+esc(f['رقم_الملف'])+'\',\''+esc(f['الرقم_القومي']||'')+'\')">اعرض الصور</button></div>':'')+
       (d.kafala?'<h3>الكفالة</h3><div class="kv"><div><b>كفالة شهرية</b><span>'+esc(d.kafala.amount)+' جنيه</span></div></div>':'')+
       '<h3>العطاءات ('+d.deliv.length+')</h3><div class="dl">'+(d.deliv.map(function(x){return '<div><span>'+esc(x.act)+'</span><span>'+esc(x.st)+(x.dt?' — '+esc(x.dt):'')+(x.q.trim()?' — '+esc(x.q):'')+'</span></div>'}).join('')||'<div><span class="msg">مفيش</span></div>')+'</div>'+
       '<button class="btn" style="background:#fff;color:var(--g);border:2px solid var(--g)" onclick="$(\'fCard\').classList.add(\'hide\');$(\'fList\').classList.remove(\'hide\')">→ رجوع للنتايج</button></div>';
@@ -462,7 +472,7 @@ function rfBegin(d,q){RF.ctx=d.ctx;RF.V.qr=q;RF.uuid=rfUid();
     else{walk(RSPEC.items,function(f){if(f.pf&&d.pf[f.pf]!=null&&d.pf[f.pf]!==''&&f.k!=='calculate')RF.V[f.n]=String(d.pf[f.pf])})}
     walk(RSPEC.items,function(f){if(f.def&&!f.rep&&(RF.V[f.n]==null||RF.V[f.n]===''))RF.V[f.n]=f.def==='today()'?new Date().toISOString().slice(0,10):f.def});
     rfDraw()
-    if(!dr&&!RF.offline&&(d.ctx.fn||(d.pf&&d.pf.nid)))rfPrev(d.ctx.fn,d.pf&&d.pf.nid)}
+    if((!dr||!dr.p)&&!RF.offline&&(d.ctx.fn||(d.pf&&d.pf.nid)))rfPrev(d.ctx.fn,d.pf&&d.pf.nid)}
 /* البحث الجديد لأسرة ليها بحث قبل كده: يتملى من آخر بحث (كل الخانات ما عدا الصور وبيانات الباحث) */
 function rfPrev(fn,nid){call('resPrevData',[PIN,fn||'',nid||''],function(d){if(!d||!d.found||!RF||RF.mode)return;var S=d.sub,n=0;
   RSPEC.items.forEach(function(g){
