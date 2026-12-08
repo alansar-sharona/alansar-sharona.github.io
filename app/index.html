@@ -458,7 +458,7 @@ function rfStart(){var q=$('rfQ').value.trim();if(!q){$('rfMsg').innerHTML='<div
       $('rfMsg').innerHTML='<div class="err">مفيش نت، والرقم ده مش لاقيه في بيانات الأسر المحفوظة على الموبايل'+(at?' (آخر تحديث '+esc(at)+')':'')+'.</div><button class="btn" onclick="rfOffline()">📴 كمّل كحالة جديدة من غير نت</button><div class="msg" style="text-align:right">لو دي أسرة مسجلة، اتأكد من رقم الملف أو الرقم القومي. بيانات الأسر بتتحفظ على الموبايل لوحدها كل ما تفتح المنصة والنت شغال.</div>'})})}
 function rfBegin(d,q){RF.ctx=d.ctx;RF.V.qr=q;RF.uuid=rfUid();
     var dr=null;try{dr=JSON.parse(load('ansar_rf_'+(d.ctx.fn||q))||'null')}catch(e){}
-    if(dr){RF.V=dr.V;RF.R=dr.R||{};RF.restored=1;if(dr.u)RF.uuid=dr.u}
+    if(dr){RF.V=dr.V;RF.R=dr.R||{};RF.restored=1;if(dr.u)RF.uuid=dr.u;if(dr.p)RF.prev=dr.p}
     else{walk(RSPEC.items,function(f){if(f.pf&&d.pf[f.pf]!=null&&d.pf[f.pf]!==''&&f.k!=='calculate')RF.V[f.n]=String(d.pf[f.pf])})}
     walk(RSPEC.items,function(f){if(f.def&&!f.rep&&(RF.V[f.n]==null||RF.V[f.n]===''))RF.V[f.n]=f.def==='today()'?new Date().toISOString().slice(0,10):f.def});
     rfDraw()
@@ -467,9 +467,11 @@ function rfBegin(d,q){RF.ctx=d.ctx;RF.V.qr=q;RF.uuid=rfUid();
 function rfPrev(fn,nid){call('resPrevData',[PIN,fn||'',nid||''],function(d){if(!d||!d.found||!RF||RF.mode)return;var S=d.sub,n=0;
   RSPEC.items.forEach(function(g){
     if(g.n==='g_file')return;
-    if(g.k==='group')g.items.forEach(function(f){if(f.ctx||f.k==='calculate'||f.k==='image'||f.k==='note')return;var v=S[g.n+'/'+f.n];if(v==null||v==='')return;if(RF.V[f.n]==null||RF.V[f.n]===''){RF.V[f.n]=String(v);n++}});
-    else if(g.k==='repeat'&&!(RF.R[g.n]&&RF.R[g.n].length)&&(S[g.n]||[]).length){RF.R[g.n]=(S[g.n]||[]).map(function(row){var o={};g.items.forEach(function(f){if(f.k==='image')return;var v=row[g.n+'/'+f.n];if(v!=null&&v!=='')o[f.n]=String(v)});return o});n++}});
-  if(!n)return;RF.prev=d;rfDraw();rfSaveDraft()},function(){})}
+    if(g.k==='group')g.items.forEach(function(f){if(f.ctx||f.k==='calculate'||f.k==='note')return;var v=S[g.n+'/'+f.n];if(v==null||v==='')return;if(RF.V[f.n]==null||RF.V[f.n]===''){RF.V[f.n]=String(v);n++}});
+    else if(g.k==='repeat'&&!(RF.R[g.n]&&RF.R[g.n].length)&&(S[g.n]||[]).length){RF.R[g.n]=(S[g.n]||[]).map(function(row){var o={};g.items.forEach(function(f){var v=row[g.n+'/'+f.n];if(v!=null&&v!=='')o[f.n]=String(v)});return o});n++}});
+  if(!n)return;RF.prev={id:d.id,date:d.date,by:d.by};rfDraw();rfSaveDraft()},function(){})}
+function rfPrevPhoto(n,el){var b=el.parentNode.querySelector('.pvimg');if(b){b.remove();return}el.insertAdjacentHTML('afterend','<div class="pvimg msg">جاري تحميل الصورة…</div>');var box=el.parentNode.querySelector('.pvimg');
+  call('resPhoto',[PIN,RF.prev.id,RF.V[n],'small'],function(d){box.innerHTML='<img src="data:'+esc(d.mime)+';base64,'+d.b64+'" style="max-width:100%;max-height:220px;border-radius:10px;margin-top:6px">'},function(m){box.innerHTML='<span class="err">'+esc(m)+'</span>'})}
 function rfOffline(){var q=$('rfQ').value.trim().replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}),isFn=/^\d{5}$/.test(q);
   RF.ctx={research_type:isFn?'update':'new',fn:isFn?q:''};RF.V.qr=q;RF.uuid=rfUid();RF.offline=1;if(/^\d{14}$/.test(q))RF.V.nid=q;
   var dr=null;try{dr=JSON.parse(load('ansar_rf_'+q)||'null')}catch(e){}if(dr){RF.V=dr.V;RF.R=dr.R||{};RF.restored=1;if(dr.u)RF.uuid=dr.u}
@@ -500,7 +502,7 @@ function rfField(f,row,ri){if(f.k==='calculate')return '';var id='rf_'+f.n+(ri!=
     h+='<div class="chips">'+rfChoices(f,row).map(function(c){return '<label class="chip"><input type="'+(multi?'checkbox':'radio')+'" name="'+id+'" value="'+esc(c[0])+'"'+(sv.indexOf(' '+c[0]+' ')>=0?' checked':'')+at+' onchange="rfIn(this)"><span>'+esc(c[1])+'</span></label>'}).join('')+'</div>'}
   else if(f.k==='geopoint'){var p=String(val).split(' ');
     h+='<div class="f2"><input class="tx" id="'+id+'_la" placeholder="latitude 28.4…" inputmode="decimal" style="direction:ltr" value="'+esc(p[0]||'')+'" oninput="rfGeo(\''+f.n+'\')"><input class="tx" id="'+id+'_lo" placeholder="longitude 30.8…" inputmode="decimal" style="direction:ltr" value="'+esc(p[1]||'')+'" oninput="rfGeo(\''+f.n+'\')"></div><div class="ra" style="margin-top:6px"><button type="button" onclick="rfGps(\''+f.n+'\')">📍 موقعي الحالي</button></div><div class="msg" id="'+id+'_m" style="text-align:right">'+(val?'':'📡 بيشتغل من غير نت (GPS) — دوس الزرار وانت في البيت أو قدامه، ومش محتاج لينك جوجل ماب.')+'</div>'}
-  else if(f.k==='image'){var fl=RF.F[f.n];var oc=' onchange="rfImg(this,\''+f.n+'\','+(f.px||1600)+')"';h+='<div class="imgb"><label class="imgbtn">📷 صوّر بالكاميرا<input type="file" accept="image/*" capture="environment"'+oc+'></label><label class="imgbtn">🖼️ من الاستوديو<input type="file" accept="image/*"'+oc+'></label>'+(rfGrp(f.n)?'<label class="imgbtn sm">➕ كذا صورة مرة واحدة<input type="file" accept="image/*" multiple'+oc+'></label>':'')+'</div>'+(fl?'<div class="msg" style="text-align:right">✅ '+esc(fl.name)+'</div>':'')}
+  else if(f.k==='image'){var fl=RF.F[f.n];if(!fl&&!RF.mode&&RF.prev&&val)h+='<div class="msg" style="text-align:right;color:var(--g)">📎 صورة من البحث القديم — هتتنقل لوحدها. لو اتغيّرت ارفع واحدة جديدة. <a href="javascript:void 0" onclick="rfPrevPhoto(\''+f.n+'\',this)">👁 شوفها</a></div>';var oc=' onchange="rfImg(this,\''+f.n+'\','+(f.px||1600)+')"';h+='<div class="imgb"><label class="imgbtn">📷 صوّر بالكاميرا<input type="file" accept="image/*" capture="environment"'+oc+'></label><label class="imgbtn">🖼️ من الاستوديو<input type="file" accept="image/*"'+oc+'></label>'+(rfGrp(f.n)?'<label class="imgbtn sm">➕ كذا صورة مرة واحدة<input type="file" accept="image/*" multiple'+oc+'></label>':'')+'</div>'+(fl?'<div class="msg" style="text-align:right">✅ '+esc(fl.name)+'</div>':'')}
   else{var tp=f.k==='integer'?'inputmode="numeric"':f.k==='date'?'type="date"':(f.app==='numbers'?'inputmode="numeric"':'');
     h+=(f.app==='multiline'?'<textarea class="tx"'+at+' oninput="rfIn(this)" rows="3">'+esc(val)+'</textarea>':'<input class="tx" '+tp+at+' value="'+esc(val)+'" oninput="rfIn(this)"'+(tp?' style="direction:ltr;text-align:right"':'')+'>')}
   return h+'<div class="err rferr"></div></div>'}
@@ -528,9 +530,9 @@ function rfRefresh(){var rg=document.querySelector('#rfBody .rff[data-n="region"
   [].forEach.call(document.querySelectorAll('#rfBody .rff'),function(el){var f=RFF[el.dataset.n],ri=el.dataset.ri,row=ri!=null?((RF.R[f.rep]||[])[ri]||{}):null;
   el.classList.toggle('hide',!rfRel(f,row));if(f.k==='note'){var nt=el.querySelector('.rfnote');if(nt)nt.innerHTML=rfTpl(f.l||'',row)}});
   var z=document.querySelector('#rfBody .rff[data-n="zone"] .chips');if(z){var f=RFF.zone,cur=RF.V.zone||'',L=rfChoices(f);if(z.dataset.rg!==String(RF.V.region)){z.dataset.rg=String(RF.V.region);z.innerHTML=L.map(function(c){return '<label class="chip"><input type="radio" name="rf_zone" value="'+esc(c[0])+'"'+(c[0]===cur?' checked':'')+' data-n="zone" onchange="rfIn(this)"><span>'+esc(c[1])+'</span></label>'}).join('')}}}
-function rfSaveDraft(){if(RF.mode)return;store('ansar_rf_'+(RF.ctx.fn||RF.V.qr),JSON.stringify({V:RF.V,R:RF.R,u:RF.uuid}))}
+function rfSaveDraft(){if(RF.mode)return;store('ansar_rf_'+(RF.ctx.fn||RF.V.qr),JSON.stringify({V:RF.V,R:RF.R,u:RF.uuid,p:RF.prev||null}))}
 function rfCount(p){return Math.max(0,Math.min(20,Number(rfEval(p.count))||0))}
-function rfDraw(){var p=RF.pages[RF.page],h='';if(RF.prev&&RF.page===0)h+='<div class="card" style="text-align:right;border:2px solid var(--g)"><b style="color:var(--g)">🗂️ الاستمارة اتملت من آخر بحث للأسرة دي</b><div class="msg" style="text-align:right">بحث '+esc(RF.prev.date||'')+(RF.prev.by?' — الباحث: '+esc(RF.prev.by):'')+'. راجع كل صفحة وعدّل اللي اتغيّر بس. <b>الصور بس محتاجة تترفع تاني.</b></div></div>';
+function rfDraw(){var p=RF.pages[RF.page],h='';if(RF.prev&&RF.page===0)h+='<div class="card" style="text-align:right;border:2px solid var(--g)"><b style="color:var(--g)">🗂️ الاستمارة اتملت من آخر بحث للأسرة دي</b><div class="msg" style="text-align:right">بحث '+esc(RF.prev.date||'')+(RF.prev.by?' — الباحث: '+esc(RF.prev.by):'')+'. راجع كل صفحة وعدّل اللي اتغيّر بس. <b>والصور القديمة هتتنقل لوحدها</b> — غيّر بس الصورة اللي اتغيّرت.</div></div>';
   h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+esc(p.l||'')+'</b><small class="msg" style="margin:0">'+(RF.page+1)+' / '+RF.pages.length+'</small></div>'+
     (RF.page===0?'<div class="msg" style="text-align:right">'+(RF.ctx.research_type==='update'?'🔄 تحديث بحث — ملف '+esc(RF.ctx.fn)+' — '+esc(RF.ctx.old_name||''):'🆕 حالة جديدة')+(RF.restored?' — اترجعت المسودة اللي كانت محفوظة':'')+'</div>':'')+'</div>';
   if(p.k==='repeat'){var n=rfCount(p),R=RF.R[p.n]||(RF.R[p.n]=[]);R.length=Math.max(R.length,n);
@@ -556,7 +558,7 @@ function rfTree(){var T={};
 function rfUid(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)})}
 function rfSubmit(){if(RF.busy||!rfCheck())return;RF.busy=1;[].forEach.call(document.querySelectorAll('#rfBody .sumbar button'),function(b){b.disabled=true});var files=Object.keys(RF.F).map(function(k){return RF.F[k]});
   $('rfErr').innerHTML='<span class="msg">جاري إرسال البحث لكوبو'+(files.length?' مع '+files.length+' صورة':'')+'…</span>';
-  call('resSubmit',[PIN,rfTree(),files,{start:RF.start,uuid:RF.uuid}],function(d){try{localStorage.removeItem('ansar_rf_'+(RF.ctx.fn||RF.V.qr))}catch(e){}RS=null;
+  call('resSubmit',[PIN,rfTree(),files,{start:RF.start,uuid:RF.uuid,prevId:RF.prev&&RF.prev.id||''}],function(d){try{localStorage.removeItem('ansar_rf_'+(RF.ctx.fn||RF.V.qr))}catch(e){}RS=null;
     $('rfBody').innerHTML='<div class="card" style="text-align:center"><div style="font-size:48px">✅</div><h2 style="color:var(--g)">البحث اتبعت</h2><div class="msg">اتسجل في كوبو باسم '+esc(d.by)+'، وهيظهر في «الأبحاث» مستني اعتماد الإدارة.</div><button class="btn" onclick="openRes()">📋 الأبحاث</button><button class="btn" style="background:#fff;color:var(--g);border:2px solid var(--g)" onclick="show(\'s-home\')">رجوع للمنصة</button></div>'},
    function(m){RF.busy=0;[].forEach.call(document.querySelectorAll('#rfBody .sumbar button'),function(b){b.disabled=false});
      if(obIsNet(m)){var dk='ansar_rf_'+(RF.ctx.fn||RF.V.qr);obPut({uuid:RF.uuid,tree:rfTree(),files:files,meta:{start:RF.start,uuid:RF.uuid},draft:dk,name:RF.V.name||'',at:new Date().toISOString()},function(e){if(e){$('rfErr').textContent=e;return}
