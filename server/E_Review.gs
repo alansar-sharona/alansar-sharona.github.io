@@ -140,15 +140,13 @@ function resGet(pin, id) {
   return {
     id: Number(id), sub: clean, vs: vs, isNew: ri < 0, fam: fam, changes: changes, members: mem, notes: notes,
     att: (sub._attachments || []).length, iid: String(sub['meta/instanceID'] || ''), by: String(sub['g_file/researcher'] || sub._submitted_by || ''),
-    sc: scSafe_(sub), canEdit: vs !== 'validation_status_approved' && (rvAdmin_(u) || vs === RV.HOLD), admin: rvAdmin_(u)
+    sc: scSafe_(sub), canEdit: true, admin: rvAdmin_(u)
   };
 }
 
 /** تعديل خانات البحث في كوبو (الإدارة — أو الباحث لو البحث مرجّع له). data = { 'g_family/name': 'قيمة' } */
 function resEdit(pin, id, data) {
-  var u = resUser_(pin), sub = rvSub_(id), vs = rvStatus_(sub);
-  if (vs === 'validation_status_approved') throw new Error('البحث ده معتمد ومتكتب في ملف الأسرة — عدّل من ملف الأسرة نفسه');
-  if (!rvAdmin_(u) && vs !== RV.HOLD) throw new Error('الباحث يقدر يعدّل البحث بس لما الإدارة ترجّعه له');
+  var u = resUser_(pin), sub = rvSub_(id), vs = rvStatus_(sub);   // مفتوح للكل — لو البحث معتمد بيرجع للإدارة تعتمده تاني
   var clean = {}, log = [], now = now_(), fn = String(sub['g_file/fn'] || '');
   Object.keys(data || {}).forEach(function (k) {
     if (!/^g_(file|family|house|income|result)\/[a-z0-9_]+$/.test(k)) throw new Error('خانة مش مسموح تتعدل: ' + k);
@@ -158,6 +156,7 @@ function resEdit(pin, id, data) {
   });
   if (!log.length) return { ok: true, n: 0 };
   kobo_('/api/v2/assets/' + KOBO_ASSET + '/data/bulk/', 'patch', { payload: { submission_ids: [Number(id)], data: clean } });
+  rvReopen_(id, sub, vs, u);
   var lg = ss_().getSheetByName('سجل_التعديلات');
   if (!lg) { lg = ss_().insertSheet('سجل_التعديلات'); lg.appendRow(['الوقت', 'المستخدم', 'رقم_الملف', 'الحقل', 'القيمة_القديمة', 'القيمة_الجديدة']); lg.setRightToLeft(true); }
   lg.getRange(lg.getLastRow() + 1, 1, log.length, 6).setValues(log);
@@ -219,9 +218,7 @@ function resPhoto(pin, id, name, size) {
 /* ---------------- تعديل البحث كامل بنفس الاستمارة ----------------
  * بيبعت البحث لكوبو كتعديل على نفس البحث (deprecatedID) — نفس رقم البحث، وبيحتفظ بالصور القديمة اللي ما اتغيرتش */
 function resEditFull(pin, id, tree, files, meta) {
-  var u = resUser_(pin), sub = rvSub_(id), vs = rvStatus_(sub), admin = rvAdmin_(u);
-  if (vs === 'validation_status_approved') throw new Error('البحث ده معتمد ومتكتب في ملف الأسرة — عدّل من ملف الأسرة نفسه');
-  if (!admin && vs !== RV.HOLD) throw new Error('الباحث يقدر يعدّل البحث بس لما الإدارة ترجّعه له');
+  var u = resUser_(pin), sub = rvSub_(id), vs = rvStatus_(sub), admin = rvAdmin_(u);   // التعديل الكامل مفتوح للباحثين والإدارة في أي وقت
   var oldIid = String(sub['meta/instanceID'] || '');
   if (!oldIid) throw new Error('البحث ده مالوش رقم في كوبو — مينفعش يتعدّل من المنصة');
   var tok = PropertiesService.getScriptProperties().getProperty('KOBO_TOKEN');
@@ -245,7 +242,18 @@ function resEditFull(pin, id, tree, files, meta) {
   var lg = ss_().getSheetByName('سجل_التعديلات');
   if (!lg) { lg = ss_().insertSheet('سجل_التعديلات'); lg.appendRow(['الوقت', 'المستخدم', 'رقم_الملف', 'الحقل', 'القيمة_القديمة', 'القيمة_الجديدة']); lg.setRightToLeft(true); }
   lg.appendRow([now, u.name + ' (تعديل بحث K' + id + ')', "'" + String(sub['g_file/fn'] || ''), 'تعديل البحث كامل من المنصة', "'" + oldIid, "'uuid:" + uuid]);
-  return { ok: true, id: Number(id), kept: keep, by: u.name };
+  var back = rvReopen_(id, sub, vs, u);
+  return { ok: true, id: Number(id), kept: keep, by: u.name, back: back };
+}
+
+/** بحث معتمد اتعدّل: يرجع «مستني اعتماد» عشان الإدارة تعتمده تاني وملف الأسرة يتحدّث بآخر بيانات */
+function rvReopen_(id, sub, vs, u) {
+  if (vs !== 'validation_status_approved') return false;
+  try { kobo_('/api/v2/assets/' + KOBO_ASSET + '/data/' + Number(id) + '/validation_status/', 'delete'); } catch (e) { return false; }
+  var fn = String(sub['g_file/fn'] || '') || (typeof rvPrevFn_ === 'function' ? rvPrevFn_(id) : '');
+  rvNote_(id, fn, 'تعديل بعد الاعتماد', 'البحث كان معتمد واتعدّل — محتاج اعتماد تاني', u.name);
+  try { notify_('بحث معتمد اتعدّل', 'بحث ' + (fn ? 'ملف ' + fn : 'K' + id) + ' اتعدّل بعد الاعتماد بواسطة ' + u.name + ' — اعتمده تاني عشان ملف الأسرة يتحدّث', u.name, id, true); } catch (e) {}
+  return true;
 }
 
 /** الاعتماد/الرفض + إشعار للباحث صاحب البحث (المنصة بتنادي دي بدل resDecide) */

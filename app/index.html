@@ -422,6 +422,7 @@ function fOpenLocal(i){var f=FL[i];if(!f)return;var p=f.pf||{};$('fList').classL
     '<div class="msg" style="text-align:right;color:var(--o)">📴 من غير نت — بيانات مختصرة من النسخة المحفوظة على الموبايل</div>'+
     '<div class="kv">'+row('المنطقة',p.region)+row('عدد الأفراد',p.members)+row('التصنيف',p.grade)+row('الهاتف',p.phone)+row('العنوان',p.address)+row('آخر 4 من الرقم القومي',p.nid4)+row('ملاحظات',p.note)+'</div>'+
     '<div class="ra" style="margin-top:10px"><button class="p" onclick="rfOpen();$(\'rfQ\').value=\''+esc(f.fn)+'\';rfStart()">📝 بحث تحديث للأسرة دي</button><button onclick="$(\'fCard\').classList.add(\'hide\');$(\'fList\').classList.remove(\'hide\')">→ رجوع للنتايج</button></div></div>'}
+function fEditRes(fn,nid,el){el.disabled=true;el.textContent='جاري التحميل…';call('resPrevData',[PIN,fn,nid],function(d){el.disabled=false;el.textContent='✏️ تعديل آخر بحث';if(!d||!d.found){alert('مفيش بحث في كوبو للأسرة دي — اعمل بحث جديد');return}rvOpen(d.id,'edit')},function(m){el.disabled=false;el.textContent='✏️ تعديل آخر بحث';alert(m)})}
 function fPhotos(fn,nid){var b=$('fPh');b.innerHTML='<div class="msg">جاري التحميل…</div>';
   call('resPrevData',[PIN,fn,nid],function(d){if(!d||!d.found){b.innerHTML='<div class="msg">مفيش بحث في كوبو للأسرة دي</div>';return}var L=[];
     walk(RSPEC.items,function(f){if(f.k!=='image')return;for(var k in d.sub)if((k===f.n||/\/[^\/]+$/.test(k)&&k.split('/').pop()===f.n)&&d.sub[k])L.push({l:f.l,v:String(d.sub[k])})});
@@ -438,7 +439,7 @@ function fOpen(fn,okMsg){$('fList').classList.add('hide');var c=$('fCard');c.cla
     var h='<div class="card fd"><div class="h" style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:18px">'+esc(f['اسم_رب_الأسرة'])+'</b><span class="no" style="color:var(--g);font-weight:700">ملف '+esc(f['رقم_الملف'])+'</span></div>'+
       '<div class="msg" style="text-align:right">'+stB(f['حالة_الملف'])+(f['التصنيف']?' تصنيف '+esc(f['التصنيف']):'')+(f['سبب_الحالة']?' — '+esc(f['سبب_الحالة']):'')+'</div>'+
       (okMsg?'<div class="msg" style="color:var(--g);font-weight:700;text-align:right">'+okMsg+'</div>':'')+
-      '<div class="ra" style="margin:10px 0">'+(d.full?'<button onclick="fEdit()">✏️ تعديل البيانات</button>':'')+(d.full?'<button onclick="rpOne(\''+esc(f['رقم_الملف'])+'\')">🖨️ استمارة البحث</button>':'')+(ADMIN?'<button onclick="fRenum()">🔢 تغيير رقم الملف</button>':'')+(ADMIN&&f['حالة_الملف']!=='محذوف'?'<button onclick="fDel()" style="color:var(--red)">🗑 حذف الملف</button>':'')+'<button class="p" onclick="rfOpen(\''+esc(f['رقم_الملف'])+'\')">📝 بحث جديد للأسرة</button></div>'+
+      '<div class="ra" style="margin:10px 0">'+(d.full?'<button onclick="fEdit()">✏️ تعديل البيانات</button>':'')+(d.full?'<button onclick="rpOne(\''+esc(f['رقم_الملف'])+'\')">🖨️ استمارة البحث</button>':'')+(ADMIN?'<button onclick="fRenum()">🔢 تغيير رقم الملف</button>':'')+(ADMIN&&f['حالة_الملف']!=='محذوف'?'<button onclick="fDel()" style="color:var(--red)">🗑 حذف الملف</button>':'')+'<button onclick="fEditRes(\''+esc(f['رقم_الملف'])+'\',\''+esc(f['الرقم_القومي']||'')+'\',this)">✏️ تعديل آخر بحث</button><button class="p" onclick="rfOpen(\''+esc(f['رقم_الملف'])+'\')">📝 بحث جديد للأسرة</button></div>'+
       '<div class="msg" style="text-align:right;margin:-4px 0 6px"><a href="'+esc(koboLink(f['رقم_الملف']))+'" target="_blank" rel="noopener" style="color:var(--mut)">أو افتح الاستمارة في كوبو</a></div>'+
       '<div class="ra" style="margin:10px 0">'+(ph?'<a href="tel:'+ph+'">📞 اتصال</a>':'')+(loc?'<a class="p" href="'+esc(/^https?:/.test(loc)?loc:'https://www.google.com/maps?q='+loc)+'" target="_blank" rel="noopener">🗺️ الخريطة</a>':'')+'</div>'+
       g('بيانات رب الأسرة',[['الرقم_القومي','الرقم القومي'],['الهاتف','التليفون'],['هاتف_بديل','تليفون بديل'],['صاحب_الهاتف_البديل','صاحب البديل'],['عمل_رب_الأسرة','العمل'],['الجنس','الجنس'],['الحالة_الاجتماعية','الحالة الاجتماعية'],['الحالة_الصحية','الحالة الصحية'],['نوع_المرض','نوع المرض'],['وصف_الحالة_الصحية','وصف الحالة']])+
@@ -689,7 +690,7 @@ function rvFormDraw(top){var d=RF.rv,ed=RF.mode==='edit',y=window.scrollY,h='',i
   var A=[];
   if(ed){A.push('<button class="p" onclick="rvFormSave()">💾 حفظ التعديلات</button>');A.push('<button onclick="rvLoad(RV['+id+'],\'view\')">إلغاء</button>')}
   else{
-    if(d.canEdit)A.push('<button'+(d.vs==='validation_status_on_hold'&&!d.admin?' class="p"':'')+' onclick="RF.mode=\'edit\';rvFormDraw(true)">✏️ تعديل البحث</button>');
+    if(d.canEdit)A.push('<button'+(!d.admin?' class="p"':'')+' onclick="RF.mode=\'edit\';rvFormDraw(true)">✏️ تعديل البحث بكل تفاصيله</button>');
     if(d.admin&&d.vs==='validation_status_approved')A.push('<button onclick="rvBack('+id+')">🔓 افتحه تاني للباحث يكمّله</button>');
     if(d.admin&&d.vs!=='validation_status_approved'){A.push('<button class="p" onclick="rvApprove()">✅ اعتماد</button>');A.push('<button onclick="rvBack('+id+')">↩ إرجاع للباحث</button>');A.push('<button onclick="rvReject()">✖ رفض</button>');A.push('<button onclick="rvDelete()" style="color:var(--red)">🗑 حذف</button>')}
     if(d.vs==='validation_status_on_hold')A.push('<button onclick="rvResend('+id+')">📤 خلصت التعديل — رجّعه للمراجعة</button>')}
@@ -722,10 +723,11 @@ function rvFormSave(){if(RF.busy)return;
   RF.busy=1;var d=RF.rv,files=Object.keys(RF.F).map(function(k){return RF.F[k]});
   [].forEach.call(document.querySelectorAll('#rfBody .sumbar button'),function(b){b.disabled=true});
   $('rfErr').innerHTML='<span class="msg">جاري حفظ التعديلات في كوبو'+(files.length?' مع '+files.length+' صورة جديدة':'')+'…</span>';
-  call('resEditFull',[PIN,d.id,rfTree(),files,{uuid:RF.uuid}],function(){
+  call('resEditFull',[PIN,d.id,rfTree(),files,{uuid:RF.uuid}],function(rs){
       var done=function(extra){RS=null;$('rfBody').innerHTML='<div class="card" style="text-align:center"><div style="font-size:48px">✅</div><h2 style="color:var(--g)">التعديلات اتحفظت</h2><div class="msg">'+extra+'</div><button class="btn" onclick="rvOpen('+d.id+',\'view\')">👁 افتح البحث تاني</button><button class="btn" style="background:#fff;color:var(--g);border:2px solid var(--g)" onclick="openRes()">📋 الأبحاث</button></div>'};
       if(d.vs==='validation_status_on_hold'&&!d.admin)call('resResubmit',[PIN,d.id,'اتعدّل من المنصة'],function(){done('البحث رجع للإدارة للمراجعة.')},function(){done('دوس «📤 رجّعه للمراجعة» من الأبحاث عشان يوصل للإدارة.')});
-      else done('البحث اتحدّث في كوبو بنفس رقمه.')},
+      else if(rs&&rs.back)done('البحث كان معتمد — رجع «مستني اعتماد»، والإدارة هتعتمده تاني عشان ملف الأسرة يتحدّث بالتعديلات.');
+      else done('البحث اتحدّث في كوبو بنفس رقمه'+(d.admin?'.':' — والإدارة هتشوف التعديلات وهي بتعتمده.'))},
     function(m){RF.busy=0;[].forEach.call(document.querySelectorAll('#rfBody .sumbar button'),function(b){b.disabled=false});$('rfErr').textContent=rvErr(m,'resEditFull')})}
 function rvMsg(h){var c=$('rfErr');if(c)c.innerHTML=h}
 function rvDone(icon,title,msg){RS=null;$('rfBody').innerHTML='<div class="card" style="text-align:center"><div style="font-size:48px">'+icon+'</div><h2 style="color:var(--g)">'+esc(title)+'</h2><div class="msg">'+msg+'</div><button class="btn" onclick="openRes()">📋 الأبحاث</button></div>';window.scrollTo(0,0)}
