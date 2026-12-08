@@ -42,6 +42,7 @@ h2{font-size:16px;margin:4px 2px 10px;color:var(--mut);font-weight:700}
 .tile.main span{color:rgba(255,255,255,.88)}
 .tile.soon{opacity:.55;pointer-events:none}
 .tag{position:absolute;top:10px;left:10px;font-size:11px;background:#FFF4E5;color:#8A4B0B;border-radius:12px;padding:2px 8px}
+.imgb{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0}.imgbtn{flex:1;min-width:130px;text-align:center;border:1.5px solid var(--g);color:var(--g);background:#fff;border-radius:12px;padding:10px 8px;font-weight:700;cursor:pointer}.imgbtn.sm{flex-basis:100%;font-size:13px;padding:7px;border-style:dashed}.imgbtn input{display:none}
 .allb{border:1px solid var(--line);background:#fff;color:var(--g);border-radius:14px;padding:3px 12px;font:inherit;font-size:13px;font-weight:700;margin:0 0 6px;cursor:pointer}
 .acts div{display:flex;justify-content:space-between;padding:8px 2px;border-bottom:1px solid #EEF2EF;font-size:15px}
 .acts div:last-child{border:0}
@@ -491,7 +492,7 @@ function rfField(f,row,ri){if(f.k==='calculate')return '';var id='rf_'+f.n+(ri!=
     h+='<div class="chips">'+rfChoices(f,row).map(function(c){return '<label class="chip"><input type="'+(multi?'checkbox':'radio')+'" name="'+id+'" value="'+esc(c[0])+'"'+(sv.indexOf(' '+c[0]+' ')>=0?' checked':'')+at+' onchange="rfIn(this)"><span>'+esc(c[1])+'</span></label>'}).join('')+'</div>'}
   else if(f.k==='geopoint'){var p=String(val).split(' ');
     h+='<div class="f2"><input class="tx" id="'+id+'_la" placeholder="latitude 28.4…" inputmode="decimal" style="direction:ltr" value="'+esc(p[0]||'')+'" oninput="rfGeo(\''+f.n+'\')"><input class="tx" id="'+id+'_lo" placeholder="longitude 30.8…" inputmode="decimal" style="direction:ltr" value="'+esc(p[1]||'')+'" oninput="rfGeo(\''+f.n+'\')"></div><div class="ra" style="margin-top:6px"><button type="button" onclick="rfGps(\''+f.n+'\')">📍 موقعي الحالي</button></div><div class="msg" id="'+id+'_m" style="text-align:right">'+(val?'':'📡 بيشتغل من غير نت (GPS) — دوس الزرار وانت في البيت أو قدامه، ومش محتاج لينك جوجل ماب.')+'</div>'}
-  else if(f.k==='image'){var fl=RF.F[f.n];h+='<input type="file" accept="image/*"'+(rfGrp(f.n)?' multiple':' capture="environment"')+' onchange="rfImg(this,\''+f.n+'\','+(f.px||1600)+')">'+(fl?'<div class="msg" style="text-align:right">✅ '+esc(fl.name)+'</div>':'')}
+  else if(f.k==='image'){var fl=RF.F[f.n];var oc=' onchange="rfImg(this,\''+f.n+'\','+(f.px||1600)+')"';h+='<div class="imgb"><label class="imgbtn">📷 صوّر بالكاميرا<input type="file" accept="image/*" capture="environment"'+oc+'></label><label class="imgbtn">🖼️ من الاستوديو<input type="file" accept="image/*"'+oc+'></label>'+(rfGrp(f.n)?'<label class="imgbtn sm">➕ كذا صورة مرة واحدة<input type="file" accept="image/*" multiple'+oc+'></label>':'')+'</div>'+(fl?'<div class="msg" style="text-align:right">✅ '+esc(fl.name)+'</div>':'')}
   else{var tp=f.k==='integer'?'inputmode="numeric"':f.k==='date'?'type="date"':(f.app==='numbers'?'inputmode="numeric"':'');
     h+=(f.app==='multiline'?'<textarea class="tx"'+at+' oninput="rfIn(this)" rows="3">'+esc(val)+'</textarea>':'<input class="tx" '+tp+at+' value="'+esc(val)+'" oninput="rfIn(this)"'+(tp?' style="direction:ltr;text-align:right"':'')+'>')}
   return h+'<div class="err rferr"></div></div>'}
