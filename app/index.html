@@ -461,7 +461,15 @@ function rfBegin(d,q){RF.ctx=d.ctx;RF.V.qr=q;RF.uuid=rfUid();
     if(dr){RF.V=dr.V;RF.R=dr.R||{};RF.restored=1;if(dr.u)RF.uuid=dr.u}
     else{walk(RSPEC.items,function(f){if(f.pf&&d.pf[f.pf]!=null&&d.pf[f.pf]!==''&&f.k!=='calculate')RF.V[f.n]=String(d.pf[f.pf])})}
     walk(RSPEC.items,function(f){if(f.def&&!f.rep&&(RF.V[f.n]==null||RF.V[f.n]===''))RF.V[f.n]=f.def==='today()'?new Date().toISOString().slice(0,10):f.def});
-    rfDraw()}
+    rfDraw()
+    if(!dr&&!RF.offline&&(d.ctx.fn||(d.pf&&d.pf.nid)))rfPrev(d.ctx.fn,d.pf&&d.pf.nid)}
+/* البحث الجديد لأسرة ليها بحث قبل كده: يتملى من آخر بحث (كل الخانات ما عدا الصور وبيانات الباحث) */
+function rfPrev(fn,nid){call('resPrevData',[PIN,fn||'',nid||''],function(d){if(!d||!d.found||!RF||RF.mode)return;var S=d.sub,n=0;
+  RSPEC.items.forEach(function(g){
+    if(g.n==='g_file')return;
+    if(g.k==='group')g.items.forEach(function(f){if(f.ctx||f.k==='calculate'||f.k==='image'||f.k==='note')return;var v=S[g.n+'/'+f.n];if(v==null||v==='')return;if(RF.V[f.n]==null||RF.V[f.n]===''){RF.V[f.n]=String(v);n++}});
+    else if(g.k==='repeat'&&!(RF.R[g.n]&&RF.R[g.n].length)&&(S[g.n]||[]).length){RF.R[g.n]=(S[g.n]||[]).map(function(row){var o={};g.items.forEach(function(f){if(f.k==='image')return;var v=row[g.n+'/'+f.n];if(v!=null&&v!=='')o[f.n]=String(v)});return o});n++}});
+  if(!n)return;RF.prev=d;rfDraw();rfSaveDraft()},function(){})}
 function rfOffline(){var q=$('rfQ').value.trim().replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)}),isFn=/^\d{5}$/.test(q);
   RF.ctx={research_type:isFn?'update':'new',fn:isFn?q:''};RF.V.qr=q;RF.uuid=rfUid();RF.offline=1;if(/^\d{14}$/.test(q))RF.V.nid=q;
   var dr=null;try{dr=JSON.parse(load('ansar_rf_'+q)||'null')}catch(e){}if(dr){RF.V=dr.V;RF.R=dr.R||{};RF.restored=1;if(dr.u)RF.uuid=dr.u}
@@ -522,7 +530,7 @@ function rfRefresh(){var rg=document.querySelector('#rfBody .rff[data-n="region"
   var z=document.querySelector('#rfBody .rff[data-n="zone"] .chips');if(z){var f=RFF.zone,cur=RF.V.zone||'',L=rfChoices(f);if(z.dataset.rg!==String(RF.V.region)){z.dataset.rg=String(RF.V.region);z.innerHTML=L.map(function(c){return '<label class="chip"><input type="radio" name="rf_zone" value="'+esc(c[0])+'"'+(c[0]===cur?' checked':'')+' data-n="zone" onchange="rfIn(this)"><span>'+esc(c[1])+'</span></label>'}).join('')}}}
 function rfSaveDraft(){if(RF.mode)return;store('ansar_rf_'+(RF.ctx.fn||RF.V.qr),JSON.stringify({V:RF.V,R:RF.R,u:RF.uuid}))}
 function rfCount(p){return Math.max(0,Math.min(20,Number(rfEval(p.count))||0))}
-function rfDraw(){var p=RF.pages[RF.page],h='';
+function rfDraw(){var p=RF.pages[RF.page],h='';if(RF.prev&&RF.page===0)h+='<div class="card" style="text-align:right;border:2px solid var(--g)"><b style="color:var(--g)">🗂️ الاستمارة اتملت من آخر بحث للأسرة دي</b><div class="msg" style="text-align:right">بحث '+esc(RF.prev.date||'')+(RF.prev.by?' — الباحث: '+esc(RF.prev.by):'')+'. راجع كل صفحة وعدّل اللي اتغيّر بس. <b>الصور بس محتاجة تترفع تاني.</b></div></div>';
   h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>'+esc(p.l||'')+'</b><small class="msg" style="margin:0">'+(RF.page+1)+' / '+RF.pages.length+'</small></div>'+
     (RF.page===0?'<div class="msg" style="text-align:right">'+(RF.ctx.research_type==='update'?'🔄 تحديث بحث — ملف '+esc(RF.ctx.fn)+' — '+esc(RF.ctx.old_name||''):'🆕 حالة جديدة')+(RF.restored?' — اترجعت المسودة اللي كانت محفوظة':'')+'</div>':'')+'</div>';
   if(p.k==='repeat'){var n=rfCount(p),R=RF.R[p.n]||(RF.R[p.n]=[]);R.length=Math.max(R.length,n);
@@ -670,6 +678,7 @@ function rvFormDraw(top){var d=RF.rv,ed=RF.mode==='edit',y=window.scrollY,h='',i
   if(ed){A.push('<button class="p" onclick="rvFormSave()">💾 حفظ التعديلات</button>');A.push('<button onclick="rvLoad(RV['+id+'],\'view\')">إلغاء</button>')}
   else{
     if(d.canEdit)A.push('<button'+(d.vs==='validation_status_on_hold'&&!d.admin?' class="p"':'')+' onclick="RF.mode=\'edit\';rvFormDraw(true)">✏️ تعديل البحث</button>');
+    if(d.admin&&d.vs==='validation_status_approved')A.push('<button onclick="rvBack('+id+')">🔓 افتحه تاني للباحث يكمّله</button>');
     if(d.admin&&d.vs!=='validation_status_approved'){A.push('<button class="p" onclick="rvApprove()">✅ اعتماد</button>');A.push('<button onclick="rvBack('+id+')">↩ إرجاع للباحث</button>');A.push('<button onclick="rvReject()">✖ رفض</button>');A.push('<button onclick="rvDelete()" style="color:var(--red)">🗑 حذف</button>')}
     if(d.vs==='validation_status_on_hold')A.push('<button onclick="rvResend('+id+')">📤 خلصت التعديل — رجّعه للمراجعة</button>')}
   A.push('<button onclick="openRes()">→ رجوع للأبحاث</button>');

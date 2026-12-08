@@ -170,10 +170,10 @@ function resReturn(pin, id, note) {
   if (!rvAdmin_(u)) throw new Error('إرجاع الأبحاث للإدارة بس');
   note = String(note || '').trim(); if (!note) throw new Error('اكتب للباحث المطلوب يعدّل إيه');
   var sub = rvSub_(id);
-  if (rvStatus_(sub) === 'validation_status_approved') throw new Error('البحث ده معتمد خلاص');
+  var wasOk = rvStatus_(sub) === 'validation_status_approved';
   kobo_('/api/v2/assets/' + KOBO_ASSET + '/data/' + Number(id) + '/validation_status/', 'patch', { 'validation_status.uid': RV.HOLD });
-  var fn = String(sub['g_file/fn'] || ''), by = String(sub['g_file/researcher'] || sub._submitted_by || '');
-  rvNote_(id, fn, 'إرجاع للتعديل', note, u.name);
+  var fn = String(sub['g_file/fn'] || '') || rvPrevFn_(id), by = String(sub['g_file/researcher'] || sub._submitted_by || '');
+  rvNote_(id, fn, 'إرجاع للتعديل', (wasOk ? '(بحث كان معتمد واتفتح تاني) ' : '') + note, u.name);
   try { notify_('بحث مرجّع للتعديل', 'بحث ' + (fn ? 'ملف ' + fn : 'حالة جديدة') + ' اترجع للباحث ' + by + ': ' + note, u.name, id, false); } catch (e) {}
   if (typeof pushSafe_ === 'function') pushSafe_('↩ بحث مرجّع ليك للتعديل', (fn ? 'ملف ' + fn + ' — ' : '') + note, 'https://alansar-sharona.github.io/app/', 'name:' + by);
   return { ok: true };
@@ -272,4 +272,44 @@ function setupAllNew() {
   if (typeof setupPush === 'function') step('إشعارات الموبايل', setupPush);
   Logger.log(log.join('\n'));
   return log.join('\n');
+}
+
+/* ---------- بحث معتمد اتفتح تاني + بيانات آخر بحث للأسرة ---------- */
+/** رقم الملف اللي البحث ده اتكتب عليه وقت اعتماده (من سجل «الأبحاث») — عشان إعادة الاعتماد تحدّث نفس الملف مش تعمل ملف جديد */
+function rvPrevFn_(id) {
+  try {
+    var t = table_('الأبحاث'), I = t.idx, key = 'K' + Number(id), fn = '';
+    t.rows.forEach(function (r) { if (String(r[I['رقم_البحث']]).trim() === key) fn = String(r[I['رقم_الملف']]).trim(); });
+    return fn;
+  } catch (e) { return ''; }
+}
+/** آخر بحث للأسرة (كل الخانات) عشان البحث الجديد يبدأ منه بدل ما الباحث يكتب كل حاجة من الأول */
+function resPrevData(pin, fn, nid) {
+  resUser_(pin);
+  fn = String(fn || '').replace(/\D/g, ''); nid = String(nid || '').replace(/\D/g, '');
+  var id = '';
+  if (fn) {
+    try {
+      var t = table_('الأبحاث'), I = t.idx, best = '';
+      t.rows.forEach(function (r) {
+        if (String(r[I['رقم_الملف']]).trim() !== fn) return;
+        var k = String(r[I['رقم_البحث']]).trim(); if (/^K\d+$/.test(k)) { var n = Number(k.slice(1)); if (!best || n > best) best = n; }
+      });
+      id = best;
+    } catch (e) {}
+    if (!id) {
+      var q = encodeURIComponent(JSON.stringify({ 'g_file/fn': fn }));
+      var r1 = kobo_('/api/v2/assets/' + KOBO_ASSET + '/data/?format=json&limit=1&sort=' + encodeURIComponent('{"_id":-1}') + '&query=' + q);
+      if (r1.results && r1.results.length) id = r1.results[0]._id;
+    }
+  }
+  if (!id && nid.length === 14) {
+    var q2 = encodeURIComponent(JSON.stringify({ 'g_family/nid': nid }));
+    var r2 = kobo_('/api/v2/assets/' + KOBO_ASSET + '/data/?format=json&limit=1&sort=' + encodeURIComponent('{"_id":-1}') + '&query=' + q2);
+    if (r2.results && r2.results.length) id = r2.results[0]._id;
+  }
+  if (!id) return { found: false };
+  var sub = rvSub_(id), out = {};
+  Object.keys(sub).forEach(function (k) { if (k.charAt(0) !== '_' && k.indexOf('meta/') !== 0 && k !== 'formhub/uuid') out[k] = sub[k]; });
+  return { found: true, id: id, date: String(sub['g_file/research_date'] || '').slice(0, 10), by: String(sub['g_file/researcher'] || ''), sub: out };
 }
