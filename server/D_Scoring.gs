@@ -52,6 +52,7 @@ function ansarScore(f,W){
   // 3) الأيتام: الأسرة اللي رب الأسرة فيها أرمل/أرملة — العيال تحت 18
   var orph=0;if(f.marital==='widow'){orph=M.filter(function(m){var kid=['son','daughter','grandchild'].indexOf(m.m_rel)>=0,a=Number(m.m_age);return kid&&(m.m_age!==undefined&&m.m_age!==''&&!isNaN(a)?a<18:['kg','primary','prep','secondary'].indexOf(m.m_edu)>=0)}).length;
     if(!M.length&&f.kids!==undefined)orph=num(f.kids)}
+  if(f.orphans!==undefined&&f.orphans!==''&&f.orphans!==null)orph=num(f.orphans);  // سؤال «عدد الأيتام» الصريح في الاستمارة له الأولوية
   if(orph)add('orphans',orph===1?'يتيم واحد':orph+' أيتام',cap(orph*w('orphan_each'),w('orphan_max')));
   // 4) المرض
   var chron=(f.health==='sick'&&f.disease==='chronic'?1:0)+M.filter(function(m){return m.m_health==='chronic'}).length;

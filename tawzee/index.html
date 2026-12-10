@@ -48,6 +48,11 @@ details summary{cursor:pointer;font-weight:700;color:var(--g);font-size:15px;mar
 .st{display:inline-block;border-radius:20px;padding:1px 8px;font-size:12px;margin-inline-start:4px;background:#EEF2EF;color:var(--mut)}.st.ok{background:var(--okbg);color:var(--g)}
 .f2{display:flex;gap:8px}.f2>*{flex:1}.lb{display:block;font-size:13px;color:var(--mut);margin:8px 2px 4px;text-align:right}
 .spin{text-align:center;padding:20px;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{display:inline-flex;align-items:center;gap:4px;border:2px solid #CFD8D2;border-radius:20px;padding:4px 10px;font-size:14px;background:#fff;cursor:pointer}.chip input{width:auto;margin:0}.chip.on{border-color:var(--g);background:var(--okbg)}
+.bl{max-height:55vh;overflow:auto;border:1px solid #E2E8E4;border-radius:12px}.bl label{display:flex;gap:10px;align-items:center;padding:9px 10px;border-bottom:1px solid #EEF2EF;font-size:15px;cursor:pointer}.bl label input{width:22px;height:22px;flex:0 0 auto}.bl label.x{opacity:.55;cursor:default}.bl label.dn{background:#F7FAF8}.bl small{color:var(--mut);display:block;font-size:12px}.bl .r{margin-inline-start:auto;text-align:left;font-size:12px;color:var(--mut)}
+.sbar{position:sticky;bottom:0;background:#fff;border-top:2px solid var(--g);padding:10px;border-radius:14px 14px 0 0;box-shadow:0 -4px 14px rgba(0,0,0,.08);z-index:5}
+textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:2px solid #CFD8D2;border-radius:12px;direction:ltr;min-height:70px}
+.del{background:none;border:0;color:var(--red);font:inherit;font-size:13px;cursor:pointer;padding:0 4px}
 .toast{position:fixed;left:16px;right:16px;bottom:18px;max-width:488px;margin:auto;background:var(--g);color:#fff;border-radius:14px;padding:14px 16px;font-weight:700;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.2)}
 </style>
 </head>
@@ -91,7 +96,13 @@ details summary{cursor:pointer;font-weight:700;color:var(--g);font-size:15px;mar
       </div>
       <button class="btn" onclick="search()">بحث</button>
     </div>
+    <div class="card"><button class="btn o" style="margin-top:0" onclick="openBulk()">📋 صرف جماعي — قائمة / مجموعات / أرقام كتير مرة واحدة</button><div class="msg">علّم على الأسر من القائمة، أو الصق أرقام الملفات، أو اكتبهم رقم رقم — وفي الآخر احفظ الكل مرة واحدة.</div></div>
     <div class="card"><h2 style="font-size:16px">آخر تسليمات النهارده</h2><div id="recent" class="list"></div></div>
+  </section>
+  <!-- bulk -->
+  <section id="s-bulk" class="hide">
+    <div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><div><b id="bAct"></b><div class="msg" style="text-align:right;margin:0" id="bInfo"></div></div><button class="btn ghost" style="width:auto;margin:0;padding:6px 12px;font-size:14px" onclick="closeBulk()">رجوع</button></div></div>
+    <div id="bBody"><div class="card spin">جاري تحميل الأسر…</div></div>
   </section>
 </main>
 <div id="toast" class="toast hide"></div>
@@ -99,7 +110,7 @@ details summary{cursor:pointer;font-weight:700;color:var(--g);font-size:15px;mar
 <script>
 var PIN = '', ADMIN = false, ACT = null, cam = null, camOn = false, busy = false, current = null;
 function $(id){return document.getElementById(id)}
-function show(id){['s-login','s-acts','s-scan'].forEach(function(s){$(s).classList.toggle('hide',s!==id)})}
+function show(id){['s-login','s-acts','s-scan','s-bulk'].forEach(function(s){$(s).classList.toggle('hide',s!==id)})}
 function store(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
@@ -161,14 +172,14 @@ function dNum(x){return String(x||'').replace(/[٠-٩]/g,function(d){return '٠�
 function doneSave(){var p={code:ACT.code,done:true,aggN:dNum($('dN').value),aggQ:dNum($('dQ').value),aggV:dNum($('dV').value),qty:dNum($('dP').value),date:$('dD').value};$('dGo').disabled=true;$('dGo').textContent='جاري…';
   call('actSave',[PIN,p],function(){ACT.done=true;ACT.open=false;ACT.aggN=p.aggN;ACT.aggQ=p.aggQ;ACT.aggV=p.aggV;ACT.per=p.qty;ACT.date=p.date;actStats();toast('✔ اتسجّل إن العطاء تم توزيعه')},function(m){toast(m,true);$('dGo').disabled=false;$('dGo').textContent='💾 حفظ'})}
 function backToActs(){stopCam();loadActs()}
-function loadRecent(){call('recent',[PIN,ACT.code],function(r){$('recent').innerHTML=r.length?r.map(function(x){return '<div><span>ملف '+esc(x.fn)+' — '+esc(x.qty)+'</span><span>'+esc(x.time)+' · '+esc(x.by)+'</span></div>'}).join(''):'<div class="msg">لسه مفيش تسليمات النهارده</div>'})}
+function loadRecent(){call('recent',[PIN,ACT.code],function(r){$('recent').innerHTML=r.length?r.map(function(x){return '<div><span>ملف '+esc(x.fn)+' — '+esc(x.qty)+'</span><span>'+esc(x.time)+' · '+esc(x.by)+(x.id?' <button class="del" onclick="cxl(\''+esc(x.id)+'\',\''+esc(x.fn)+'\')" title="إلغاء التسليم ده لو اتسجل بالغلط">🗑</button>':'')+'</span></div>'}).join(''):'<div class="msg">لسه مفيش تسليمات النهارده</div>'})}
 
 /* camera */
 function toggleCam(){camOn?stopCam():startCam()}
 function startCam(){
   if(!window.Html5Qrcode){toast('الاسكان مش متاح على الجهاز ده — اكتب الرقم',true);return}
   cam=cam||new Html5Qrcode('reader');
-  cam.start({facingMode:'environment'},{fps:12,qrbox:function(w,h){var m=Math.floor(Math.min(w,h)*0.7);return{width:m,height:m}}},function(txt){if(busy)return;stopCam();$('q').value=txt;search()},function(){})
+  cam.start({facingMode:'environment'},{fps:12,qrbox:function(w,h){var m=Math.floor(Math.min(w,h)*0.7);return{width:m,height:m}}},function(txt){if(BK&&BK.on){bkAdd(txt,true);return}if(busy)return;stopCam();$('q').value=txt;search()},function(){})
     .then(function(){camOn=true;$('camBtn').textContent='⏹ إيقاف الكاميرا'})
     .catch(function(e){toast('مقدرتش أفتح الكاميرا — اسمح للمتصفح بالكاميرا أو اكتب الرقم',true)});
 }
@@ -200,7 +211,7 @@ function render(r){
   if(r.notFound){beep(false);$('result').innerHTML='<div class="res no"><div class="v">✖ مش لاقي الأسرة</div><div>راجع الرقم تاني، أو الأسرة مش مسجلة في الجمعية.</div><button class="btn ghost" onclick="clearRes()">رجوع</button></div>';return}
   var c=r.card;
   var kv='<dl class="kv"><dt>الاسم</dt><dd>'+esc(c.name)+'</dd><dt>رقم الملف</dt><dd>'+esc(c.fn)+'</dd><dt>الرقم القومي</dt><dd>…'+esc(c.nid4)+'</dd><dt>المنطقة</dt><dd>'+esc(c.region)+'</dd><dt>الأفراد</dt><dd>'+esc(c.members)+'</dd><dt>التصنيف</dt><dd>'+esc(c.grade||'—')+'</dd></dl>';
-  if(!r.ok){beep(false);$('result').innerHTML='<div class="res no"><div class="v">✖ ممنوع التسليم</div><div class="big" style="margin-bottom:10px">'+esc(r.reason)+'</div>'+kv+'<button class="btn ghost" onclick="clearRes()">التالي</button></div>';return}
+  if(!r.ok){beep(false);$('result').innerHTML='<div class="res no"><div class="v">✖ ممنوع التسليم</div><div class="big" style="margin-bottom:10px">'+esc(r.reason)+'</div>'+kv+(r.dupId?'<button class="btn ghost" style="border-color:var(--red);color:var(--red);font-size:15px" onclick="cxl(\''+esc(r.dupId)+'\',\''+esc(c.fn)+'\')">🗑 التسليم ده اتسجل بالغلط؟ إلغاؤه</button>':'')+'<button class="btn ghost" onclick="clearRes()">التالي</button></div>';return}
   beep(true);
   $('result').innerHTML='<div class="res ok"><div class="v">✔ مستحق — '+esc(c.name.split(' ')[0])+'</div>'+kv+
     '<div class="msg" style="text-align:right;margin-top:10px">تأكد إن الاسم مطابق للبطاقة قبل التسليم</div>'+
@@ -216,6 +227,76 @@ function confirmDeliver(){
   },function(m){busy=false;beep(false);toast(m,true);search()});
 }
 function clearRes(){$('result').innerHTML='';$('q').value='';current=null;$('q').focus()}
+
+/* ===== إلغاء تسليم اتسجل بالغلط ===== */
+function cxl(id,fn){var why=prompt('إلغاء تسليم ملف '+fn+' — اكتب السبب (مثلاً: اتسجل بالغلط / رقم غلط):','اتسجل بالغلط');if(why==null)return;why=why.trim();if(!why){toast('لازم تكتب السبب',true);return}
+  call('dvCancel',[PIN,id,why],function(d){if(d.done){toast('✔ التسليم اتلغى');ACT.total=Math.max(0,ACT.total-1);actStats();clearRes();loadRecent()}
+    else toast(d.again?'الطلب ده متبعت للإدارة قبل كده — مستني موافقتها':'📨 طلب الإلغاء اتبعت للإدارة — هيتلغي أول ما توافق')},function(m){toast(m,true)})}
+
+/* ===== الصرف الجماعي ===== */
+var BK=null;
+function openBulk(){stopCam();show('s-bulk');$('bAct').textContent=ACT.name;$('bInfo').textContent='';$('bBody').innerHTML='<div class="card spin">جاري تحميل الأسر…</div>';window.scrollTo(0,0);
+  call('dvList',[PIN,ACT.code],function(d){BK={on:true,d:d,sel:{},rg:{},gr:{},view:d.items.some(function(x){return x.pre})?'pre':'ok',q:''};bkDraw()},function(m){$('bBody').innerHTML='<div class="card err">'+esc(m)+'</div>'})}
+function closeBulk(){stopCam();if(BK)BK.on=false;show('s-scan');loadRecent()}
+function bkNum(x){return String(x||'').replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d)})}
+function bkFind(q){q=bkNum(q).trim();if(!q)return null;var m=q.match(/^ANS-\d+-(\d+)$/i);if(m)q=m[1];var L=BK.d.items;
+  if(/^\d{14}$/.test(q))return null;for(var i=0;i<L.length;i++)if(L[i].fn===q)return L[i];return null}
+function bkVis(){var I=BK.d.items,q=BK.q.trim(),rgs=Object.keys(BK.rg).filter(function(k){return BK.rg[k]}),grs=Object.keys(BK.gr).filter(function(k){return BK.gr[k]});
+  return I.filter(function(x){if(BK.view==='pre'&&!x.pre&&!BK.sel[x.fn])return false;if(BK.view==='ok'&&!x.ok&&!BK.sel[x.fn])return false;if(BK.view==='sel'&&!BK.sel[x.fn])return false;
+    if(rgs.length&&rgs.indexOf(x.rg||'غير محدد')<0)return false;if(grs.length&&grs.indexOf(x.gr||'بدون')<0)return false;
+    if(q&&String(x.name).indexOf(q)<0&&x.fn.indexOf(bkNum(q))<0)return false;return true})}
+function bkCount(){return Object.keys(BK.sel).filter(function(k){return BK.sel[k]}).length}
+function bkDraw(){var d=BK.d,I=d.items,ok=I.filter(function(x){return x.ok}).length,dn=I.filter(function(x){return x.dup}).length,pre=I.filter(function(x){return x.pre}).length;
+  $('bInfo').textContent='مستحق ولسه ما استلمش: '+ok+(dn?' — استلم: '+dn:'')+(pre?' — في الكشف/المكفولين: '+pre:'');
+  var rc={},gc={};I.forEach(function(x){var r=x.rg||'غير محدد',g=x.gr||'بدون';rc[r]=(rc[r]||0)+1;gc[g]=(gc[g]||0)+1});
+  var ch=function(o,key){return Object.keys(o).sort().map(function(k){var on=!!BK[key][k];return '<label class="chip'+(on?' on':'')+'"><input type="checkbox"'+(on?' checked':'')+' onchange="BK.'+key+'[\''+esc(k)+'\']=this.checked;bkList()">'+esc(k)+' <small>'+o[k]+'</small></label>'}).join('')};
+  $('bBody').innerHTML=
+   '<div class="card"><h2 style="font-size:16px">⌨️ رقم رقم أو أرقام كتير مرة واحدة</h2>'+
+   '<div class="row"><input id="bOne" inputmode="numeric" placeholder="رقم الملف ثم Enter" onkeydown="if(event.key===\'Enter\'){bkAdd(this.value);this.value=\'\'}"></div>'+
+   '<button class="btn o" id="camBtn2" style="margin-top:8px" onclick="bkCam()">📷 اسكان الكارنيهات ورا بعض</button><div id="reader2" style="margin-top:8px;border-radius:14px;overflow:hidden"></div>'+
+   '<details style="margin-top:6px"><summary>📋 الصق قائمة أرقام ملفات</summary><textarea id="bPaste" placeholder="10530 10110 30120 … (كل رقم في سطر أو بينهم مسافة أو فاصلة)"></textarea><button class="btn" style="margin-top:6px" onclick="bkPaste()">➕ علّمهم كلهم</button></details>'+
+   '<div id="bMsg" class="msg"></div></div>'+
+   '<div class="card"><h2 style="font-size:16px">👪 القائمة</h2>'+
+   '<select id="bView" onchange="BK.view=this.value;bkList()" style="font-size:16px;direction:rtl;text-align:right;padding:9px">'+
+     (pre?'<option value="pre"'+(BK.view==='pre'?' selected':'')+'>المدرجين في الكشف / المكفولين بس</option>':'')+
+     '<option value="ok"'+(BK.view==='ok'?' selected':'')+'>المستحقين اللي لسه ما استلموش</option><option value="all"'+(BK.view==='all'?' selected':'')+'>كل الأسر (حتى اللي استلم أو مش مستحق)</option><option value="sel"'+(BK.view==='sel'?' selected':'')+'>المتعلّم عليهم بس</option></select>'+
+   '<label class="lb">المنطقة</label><div class="chips">'+ch(rc,'rg')+'</div><label class="lb">التصنيف</label><div class="chips">'+ch(gc,'gr')+'</div>'+
+   '<input id="bQ" placeholder="دوّر بالاسم أو رقم الملف" style="margin-top:10px;direction:rtl;text-align:right;font-size:16px" oninput="BK.q=this.value;bkList()" value="'+esc(BK.q)+'">'+
+   '<div class="f2" style="margin-top:8px"><button class="btn ghost" style="margin:0;font-size:15px;padding:9px" onclick="bkAll(true)">✔ علّم الكل الظاهر</button><button class="btn ghost" style="margin:0;font-size:15px;padding:9px" onclick="bkAll(false)">✖ شيل الكل الظاهر</button></div>'+
+   '<div class="bl" id="bList" style="margin-top:10px"></div></div>'+
+   '<div class="sbar"><div class="f2"><div><label class="lb">الكمية لكل أسرة ('+esc(d.act.unit||'')+')</label><input id="bQty" inputmode="decimal" placeholder="زي المسجّل" style="font-size:17px;padding:9px"></div><div><label class="lb">ملاحظة (اختياري)</label><input id="bNote" style="font-size:16px;padding:9px;direction:rtl;text-align:right"></div></div>'+
+   '<button class="btn" id="bGo" onclick="bkSave()"></button></div><div id="bRes"></div>';
+  bkList()}
+function bkList(){var V=bkVis(),h='';
+  V.slice(0,600).forEach(function(x){var on=!!BK.sel[x.fn],dis=!x.ok;
+    h+='<label class="'+(dis?'x':'')+(x.dup?' dn':'')+'"><input type="checkbox"'+(on?' checked':'')+(dis?' disabled':'')+' onchange="BK.sel[\''+x.fn+'\']=this.checked;bkBtn()"><span><b>'+esc(x.name)+'</b><small>ملف '+esc(x.fn)+' — '+esc(x.rg||'')+(x.gr?' — '+esc(x.gr):'')+(x.m?' — '+esc(x.m)+' أفراد':'')+'</small></span><span class="r">'+(x.ok?esc(x.qty)+' '+esc(BK.d.act.unit||''):esc(x.dup?'✅ استلم':x.reason))+'</span></label>'});
+  $('bList').innerHTML=h||'<div class="msg" style="padding:14px">مفيش أسر بالمحددات دي</div>';if(V.length>600)$('bList').innerHTML+='<div class="msg">ظاهر أول 600 — ضيّق بالمنطقة أو الاسم</div>';
+  bkBtn()}
+function bkBtn(){var n=bkCount(),b=$('bGo');if(!b)return;b.disabled=!n;b.textContent=n?'💾 احفظ صرف '+n+' أسرة':'علّم على الأسر اللي استلمت'}
+function bkAll(on){bkVis().forEach(function(x){if(x.ok)BK.sel[x.fn]=on});bkList()}
+function bkAdd(q,scan){var x=bkFind(q),m=$('bMsg');if(!m)return;
+  if(!x){beep(false);m.innerHTML='<span class="err">✖ '+esc(q)+': مش لاقي الملف ده (استخدم رقم الملف أو الكارنيه)</span>';return}
+  if(!x.ok){beep(false);m.innerHTML='<span class="err">✖ '+esc(x.name)+' ('+esc(x.fn)+'): '+esc(x.dup?'استلم قبل كده':x.reason)+'</span>';return}
+  if(BK.sel[x.fn]){m.innerHTML='ℹ️ '+esc(x.name)+' متعلّم عليه خلاص';return}
+  BK.sel[x.fn]=true;beep(true);m.innerHTML='<span style="color:var(--g);font-weight:700">✔ '+esc(x.name)+' ('+esc(x.fn)+') — اتعلّم</span>';if(BK.view!=='all'&&BK.view!=='sel')BK.view='ok';bkList()}
+function bkPaste(){var t=bkNum($('bPaste').value),L=t.split(/[\s,،;\/]+/).filter(String),ok=0,bad=[];
+  L.forEach(function(q){var x=bkFind(q);if(x&&x.ok){if(!BK.sel[x.fn])ok++;BK.sel[x.fn]=true}else bad.push(q+(x?' ('+(x.dup?'استلم':x.reason)+')':' (مش موجود)'))});
+  $('bMsg').innerHTML='<span style="color:var(--g);font-weight:700">✔ اتعلّم '+ok+'</span>'+(bad.length?'<div class="err" style="text-align:right">✖ '+bad.length+' ما اتعلّموش: '+esc(bad.join('، '))+'</div>':'');$('bPaste').value='';bkList()}
+var cam2=null,cam2On=false,lastScan='';
+function bkCam(){if(cam2On){cam2.stop().catch(function(){});cam2On=false;$('camBtn2').textContent='📷 اسكان الكارنيهات ورا بعض';return}
+  if(!window.Html5Qrcode){toast('الاسكان مش متاح على الجهاز ده',true);return}cam2=cam2||new Html5Qrcode('reader2');
+  cam2.start({facingMode:'environment'},{fps:10,qrbox:function(w,h){var m=Math.floor(Math.min(w,h)*0.7);return{width:m,height:m}}},function(t){if(t===lastScan)return;lastScan=t;setTimeout(function(){lastScan=''},2500);bkAdd(t,true)},function(){})
+   .then(function(){cam2On=true;$('camBtn2').textContent='⏹ إيقاف الكاميرا'}).catch(function(){toast('مقدرتش أفتح الكاميرا',true)})}
+function bkSave(){var F=Object.keys(BK.sel).filter(function(k){return BK.sel[k]});if(!F.length)return;
+  var qty=$('bQty').value.trim();if(!confirm('تسجيل صرف «'+ACT.name+'» لـ '+F.length+' أسرة؟'))return;
+  if(cam2On)bkCam();var b=$('bGo');b.disabled=true;b.textContent='جاري التسجيل… ('+F.length+')';
+  call('dvBulk',[PIN,ACT.code,F.map(function(fn){return {fn:fn,qty:qty}}),$('bNote').value.trim()],function(r){
+    beep(true);ACT.today+=r.saved.length;ACT.total+=r.saved.length;actStats();
+    r.saved.forEach(function(s){delete BK.sel[s.fn];var x=bkFind(s.fn);if(x){x.ok=false;x.dup=true;x.reason='استلم'}});
+    toast('✔ اتسجّل '+r.saved.length+' أسرة'+(r.failed.length?' — '+r.failed.length+' ما اتسجلوش':''));
+    bkList();$('bRes').innerHTML='<div class="card"><b style="color:var(--g)">✔ اتسجّل '+r.saved.length+' أسرة — '+esc(r.time)+'</b>'+(r.failed.length?'<div class="err" style="text-align:right">✖ ما اتسجلوش:<br>'+r.failed.map(function(f){return esc((f.name||'')+' '+f.fn+': '+f.reason)}).join('<br>')+'</div>':'')+'</div>';
+    $('bRes').scrollIntoView({block:'center'})},
+   function(m){toast(m,true);bkBtn()})}
 
 (function(){var p=load('ansar_pin');if(p)doLogin(p);else show('s-login')})();
 </script>

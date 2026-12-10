@@ -65,6 +65,7 @@ function attachmentsList_(sub) {
 /** عدد الأيتام من البحث: لو رب الأسرة أرملة/أرمل، العيال (ابن/ابنة/حفيد) تحت 18 */
 function orphansFromKobo_(sub) {
   var f = koboFlat_(sub);
+  if (f.orphans !== undefined && f.orphans !== null && f.orphans !== '') return Number(f.orphans) || 0;  // السؤال الصريح في الاستمارة
   if (f.marital !== 'widow') return 0;
   return (f.members_r || []).filter(function (m) {
     var kid = ['son', 'daughter', 'grandchild'].indexOf(m.m_rel) >= 0, age = Number(m.m_age);

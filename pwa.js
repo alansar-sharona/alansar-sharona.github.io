@@ -13,6 +13,11 @@
   var A = window.ANSAR_APP = {}, deferred = null;
   A.standalone = function () { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; };
   A.ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  /* هواوي/هونر: الموبايلات الجديدة من غير خدمات جوجل مش بتستقبل إشعارات المتصفح */
+  A.huawei = /huawei|honor|hmscore|harmony/i.test(navigator.userAgent);
+  A.huaweiBrowser = /huaweibrowser|hmscore/i.test(navigator.userAgent);
+  A.HUAWEI_MSG = 'موبايلات هواوي وهونر الجديدة (اللي مفيهاش خدمات جوجل) مش بتستقبل إشعارات المواقع — ده من الموبايل نفسه مش من التطبيق. ' +
+    'التطبيق شغال عادي، والأخبار بتظهر جوه التطبيق وعلى صفحة الجمعية في فيسبوك. لو على الموبايل متصفح Chrome بخدمات جوجل، افتح الموقع منه وفعّل الإشعارات.';
   /* التحديث التلقائي: أي نسخة جديدة بتتنزل لوحدها، والصفحة بتعمل reload مرة واحدة من غير ما حد يمسح التطبيق */
   if ('serviceWorker' in navigator && C.sw) {
     var hadCtl = !!navigator.serviceWorker.controller, reloaded = false;
@@ -50,7 +55,8 @@
   A.pushState = function () {
     if (!A.pushConfigured()) return 'na';
     if (A.ios && !A.standalone()) return 'ios-install';
-    if (!A.pushSupported()) return 'na';
+    if (!A.pushSupported()) return A.huawei ? 'huawei' : 'na';
+    if (A.huaweiBrowser) return 'huawei';
     if (Notification.permission === 'denied') return 'denied';
     return Notification.permission === 'granted' && localStorage.getItem('ansar_push_' + C.kind) ? 'on' : 'off';
   };
@@ -75,6 +81,7 @@
   A.enablePush = function (done, prog) {
     done = done || function () {}; prog = prog || function () {};
     var st = A.pushState();
+    if (st === 'huawei') return done(A.HUAWEI_MSG);
     if (st === 'na') return done(A.pushConfigured() ? 'المتصفح ده مش بيدعم الإشعارات' : 'الإشعارات لسه بتتجهز');
     if (st === 'ios-install') return done('على الآيفون: ضيف التطبيق للشاشة الرئيسية الأول، وافتحه منها، وبعدين فعّل الإشعارات');
     prog('١/٤ بيطلب إذن الإشعارات…');
@@ -92,10 +99,11 @@
       if (!tok) throw new Error('جوجل ما ادّاش رقم للجهاز');
       prog('٤/٤ بيسجّل الموبايل…');
       return step(api('pushRegister', [C.kind === 'team' && C.pin ? C.pin() : '', tok, C.kind, navigator.userAgent.slice(0, 120)]), 40, 'التسجيل في السيرفر')
-        .then(function () { localStorage.setItem('ansar_push_' + C.kind, tok); A.refresh(); done(null); });
-    }).catch(function (e) { done('ما اتفعّلتش: ' + ((e && e.message) || e)); });
+        .then(function () { localStorage.setItem('ansar_push_' + C.kind, tok); localStorage.removeItem('ansar_push_off_' + C.kind); A.refresh(); done(null); });
+    }).catch(function (e) { done(A.huawei && !/مش مسموحة/.test(String((e && e.message) || e)) ? A.HUAWEI_MSG : 'ما اتفعّلتش: ' + ((e && e.message) || e)); });
   };
   A.disablePush = function (done) {
+    try { localStorage.setItem('ansar_push_off_' + C.kind, '1'); } catch (e) {}
     var tok = localStorage.getItem('ansar_push_' + C.kind);
     localStorage.removeItem('ansar_push_' + C.kind);
     (tok ? api('pushUnregister', [tok]) : Promise.resolve()).then(function () { A.refresh(); done && done(null); }, function () { A.refresh(); done && done(null); });
@@ -105,5 +113,23 @@
     var tok = localStorage.getItem('ansar_push_' + C.kind);
     if (tok && C.kind === 'team' && C.pin && C.pin()) api('pushRegister', [C.pin(), tok, C.kind, navigator.userAgent.slice(0, 120)]).catch(function () {});
   };
+  /* تفعيل الإشعارات تلقائي: أول ما التطبيق يتفتح (أو أول لمسة على الشاشة — المتصفح بيطلب لمسة عشان يسأل الإذن)
+   * إلا لو صاحب الموبايل قفلها بنفسه قبل كده. الإذن لو اتسمح مرة، الموبايل بيتسجل من غير ما يسأل تاني. */
+  A.auto = function () {
+    try {
+      if (C.auto === false || localStorage.getItem('ansar_push_off_' + C.kind)) return;
+      if (C.kind === 'team' && !(C.pin && C.pin())) return;
+      var st = A.pushState(); if (st !== 'off') return;
+      if (Notification.permission === 'granted') return A.enablePush(function () { A.refresh(); });
+      if (!A.standalone() && C.kind !== 'team') return;               // الموقع من المتصفح: بالزرار بس — التطبيق المتثبّت: تلقائي
+      if (localStorage.getItem('ansar_push_asked_' + C.kind)) return; // سألناه مرة ورفض/قفل الرسالة — ما نزعجوش تاني
+      if (A._armed) return; A._armed = true;
+      var go = function () { document.removeEventListener('click', go, true); document.removeEventListener('touchend', go, true);
+        try { localStorage.setItem('ansar_push_asked_' + C.kind, '1'); } catch (e) {}
+        A.enablePush(function () { A.refresh(); }); };
+      document.addEventListener('click', go, true); document.addEventListener('touchend', go, true);
+    } catch (e) {}
+  };
+  setTimeout(function () { A.auto(); }, 2500);
   A.refresh = function () { if (C.onChange) try { C.onChange(); } catch (e) {} };
 })();

@@ -128,6 +128,9 @@ footer a{color:var(--gold2)}
 .lv-tot b{display:block;font-family:'Cairo',sans-serif;font-size:28px;color:var(--gold)}
 .lv-tot span{font-size:14px;opacity:.9}
 .lv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rx{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px;width:100%}.rx>button{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 12px;font:inherit;font-size:13.5px;cursor:pointer;color:var(--tx)}.rx>button.on{background:#FDECEA;border-color:#E8A49C}.rx>button b{font-family:'Cairo',sans-serif;margin-right:3px}
+.rxc{width:100%;display:none;flex-direction:column;gap:6px;margin-top:4px}.rxc.on{display:flex}.rxc .c{background:var(--g3);border-radius:12px;padding:6px 10px;font-size:14px;text-align:right}.rxc .c b{color:var(--g);font-size:13px;display:block}.rxc form{display:flex;flex-direction:column;gap:6px}.rxc input,.rxc textarea{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:7px 10px;width:100%;box-sizing:border-box}.rxc button{background:var(--g);color:#fff;border:0;border-radius:10px;padding:7px;font:inherit;font-weight:700;cursor:pointer}.rxc small{color:var(--mut);font-size:12px}
+.pw{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
 .lv{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
 .lv h3{font-size:18px;color:var(--g)}
 .lv .dt{color:var(--mut);font-size:14px}
@@ -355,7 +358,8 @@ fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},bod
   LV=d.list.slice(0,60);var mb=document.getElementById('lvMore');if(LV.length>6){mb.style.display='';mb.textContent='اعرض كل العطاءات ('+LV.length+')';mb.onclick=function(){[].forEach.call(document.querySelectorAll('.lv.lvx'),function(x){x.classList.remove('lvx')});mb.style.display='none'}}
   document.getElementById('lvList').innerHTML=LV.map(function(a,i){
    return '<div class="lv'+(i>5?' lvx':'')+'">'+med(a,i)+'<span class="bd'+(a.live&&a.kind!=='كفالة'?' on':'')+'">'+(a.kind==='كفالة'?'🤝 كفالة شهرية':a.live?'🟢 التوزيع شغال':'✅ تم التوزيع')+'</span><h3>'+e(a.name)+'</h3>'+(a.kind==='كفالة'?(a.months&&a.months.length?'<span class="dt">'+(a.months.length>3?'تم صرف كفالات '+a.months.length+' شهر — من '+mo([a.months[0]])+' لحد '+mo([a.months[a.months.length-1]]):'تم صرف كفالات شهر '+mo(a.months))+'</span>':''):(a.date?'<span class="dt">'+dt(a.date)+'</span>':''))+
-    '<div class="nums"><div><b>'+n(a.fam)+'</b><span>'+(a.kind==='كفالة'?'أسرة مكفولة':'أسرة')+'</span></div>'+(a.qty?'<div><b>'+n(a.qty)+'</b><span>'+e(a.unit||'')+'</span></div>':'')+(a.val&&a.kind!=='كفالة'?'<div><b>'+n(a.val)+'</b><span>جنيه</span></div>':'')+'</div>'+(a.per?'<span class="per">نصيب كل أسرة: '+n(a.per)+' '+e(a.unit||'')+'</span>':'')+'</div>'}).join('');
+    '<div class="nums"><div><b>'+n(a.fam)+'</b><span>'+(a.kind==='كفالة'?'أسرة مكفولة':'أسرة')+'</span></div>'+(a.qty?'<div><b>'+n(a.qty)+'</b><span>'+e(a.unit||'')+'</span></div>':'')+(a.val&&a.kind!=='كفالة'?'<div><b>'+n(a.val)+'</b><span>جنيه</span></div>':'')+'</div>'+(a.per?'<span class="per">نصيب كل أسرة: '+n(a.per)+' '+e(a.unit||'')+'</span>':'')+'<div data-rk="'+e('a:'+a.name+'|'+(a.date||''))+'"></div></div>'}).join('');
+  if(window.rxDecorate)rxDecorate();
  }).catch(hide);
 })();
 </script>
@@ -462,8 +466,9 @@ var FB_POSTS=[
 function drawPosts(){var box=document.getElementById('posts');
 /* لينكات المشاركة (share/p) مش بتتعرض جوه المواقع — بنعرضها كروت بتفتح البوست على فيسبوك */
 box.innerHTML=FB_POSTS.map(function(p,i){var u=p[0],t=p[1];var emb=/\/posts\/|story_fbid|\/videos\/|\/photo/.test(u);
- if(emb){var w=320;return '<div class="post"><iframe loading="lazy" width="'+w+'" height="420" style="width:'+w+'px;height:420px" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" src="https://www.facebook.com/plugins/post.php?href='+encodeURIComponent(u)+'&show_text=true&width='+w+'"></iframe><a href="'+u+'" target="_blank" rel="noopener">افتح البوست على فيسبوك ↗</a></div>'}
- return '<a class="pcard" href="'+u+'" target="_blank" rel="noopener"><span class="pic">📷</span><b>'+t+'</b><span>شاهدها على صفحتنا في فيسبوك ↗</span></a>'}).join('');}
+ if(emb){var w=320;return '<div class="post"><iframe loading="lazy" width="'+w+'" height="420" style="width:'+w+'px;height:420px" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" src="https://www.facebook.com/plugins/post.php?href='+encodeURIComponent(u)+'&show_text=true&width='+w+'"></iframe><a href="'+u+'" target="_blank" rel="noopener">افتح البوست على فيسبوك ↗</a><div data-rk="'+('p:'+u).replace(/"/g,'')+'"></div></div>'}
+ return '<div class="pw"><a class="pcard" href="'+u+'" target="_blank" rel="noopener"><span class="pic">📷</span><b>'+t+'</b><span>شاهدها على صفحتنا في فيسبوك ↗</span></a><div data-rk="'+('p:'+u).replace(/"/g,'')+'"></div></div>'}).join('');
+ if(window.rxDecorate)rxDecorate();}
 drawPosts();
 </script>
 
@@ -707,11 +712,35 @@ function drawAppBar(){var A=window.ANSAR_APP;if(!A)return;var b=[],st=A.pushStat
   if(A.canInstall())b.push('<button onclick="ANSAR_APP.install()">📲 ضيف التطبيق على موبايلك</button>');
   if(st==='off')b.push('<button class="o" onclick="appPush()">🔔 فعّل إشعارات الجمعية</button>');
   else if(st==='on')b.push('<button class="o" onclick="ANSAR_APP.disablePush()">🔕 إيقاف الإشعارات</button>');
-  var m=st==='ios-install'?'🔔 عشان توصلك الإشعارات على الآيفون: ضيف التطبيق للشاشة الرئيسية الأول وافتحه منها.':st==='on'?'✅ الإشعارات شغالة على الموبايل ده.':st==='denied'?'الإشعارات مقفولة من إعدادات المتصفح للموقع ده.':'';
+  var m=st==='ios-install'?'🔔 عشان توصلك الإشعارات على الآيفون: ضيف التطبيق للشاشة الرئيسية الأول وافتحه منها.':st==='on'?'✅ الإشعارات شغالة على الموبايل ده.':st==='denied'?'الإشعارات مقفولة من إعدادات المتصفح للموقع ده.':st==='huawei'?A.HUAWEI_MSG:'';
   document.getElementById('appBtns').innerHTML=b.join('');document.getElementById('appMsg').textContent=m;
   document.getElementById('appBar').style.display=b.length||m?'flex':'none'}
 function appPush(){var m=document.getElementById('appMsg');m.textContent='جاري التفعيل…';ANSAR_APP.enablePush(function(e){drawAppBar();m.textContent=e||'✅ تمام — هتوصلك أخبار الجمعية على الموبايل ده.'},function(t){m.textContent=t})}
 </script>
-<script src="/pwa.js?v=8" defer onload="drawAppBar()"></script>
+<script>
+/* ===== إعجاب وتعليق على العطاءات والمنشورات ===== */
+var RX=null,RXAPI='https://script.google.com/macros/s/AKfycbw4BoO-LLl3CN501okOdRfNuyMJgorbOII_vWyhRJtbsuKvr_4on3gBV_cjD8GcIGcZ3Q/exec';
+function rxCall(fn,args){return fetch(RXAPI,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args||[]})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'حصل خطأ');return j.data})}
+function rxE(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function rxDev(){var k='ansar_dev',v='';try{v=localStorage.getItem(k);if(!v){v='d'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem(k,v)}}catch(e){v='d'+Math.random().toString(36).slice(2)+Date.now().toString(36)}return v}
+function rxLiked(k,set){var L={};try{L=JSON.parse(localStorage.getItem('ansar_likes')||'{}')}catch(e){}if(set!==undefined){if(set)L[k]=1;else delete L[k];try{localStorage.setItem('ansar_likes',JSON.stringify(L))}catch(e){}}return !!L[k]}
+function rxBar(el){var k=el.getAttribute('data-rk'),o=(RX&&RX[k])||{l:0,c:[]},lk=rxLiked(k);
+  el.className='rx';el.innerHTML='<button type="button" class="'+(lk?'on':'')+'" onclick="rxLike(this)">'+(lk?'❤️':'🤍')+' أعجبني <b>'+(o.l||'')+'</b></button><button type="button" onclick="rxOpen(this)">💬 تعليقات <b>'+(o.c.length||'')+'</b></button>'+
+   '<div class="rxc">'+o.c.map(function(c){return '<div class="c"><b>'+rxE(c.n)+'</b>'+rxE(c.t)+'</div>'}).join('')+
+   '<form onsubmit="return rxSend(event,this)"><input name="n" maxlength="40" placeholder="اسمك (اختياري)"><textarea name="t" rows="2" maxlength="400" placeholder="اكتب تعليقك أو دعوة…" required></textarea><button>إرسال</button><small></small></form></div>'}
+function rxDecorate(){[].forEach.call(document.querySelectorAll('[data-rk]'),function(el){if(el.getAttribute('data-rxd')===(RX?'2':'1'))return;el.setAttribute('data-rxd',RX?'2':'1');rxBar(el)})}
+function rxKey(b){return b.closest('[data-rk]').getAttribute('data-rk')}
+function rxLike(b){var k=rxKey(b),on=!rxLiked(k);rxLiked(k,on);var o=RX&&RX[k]||(RX=RX||{},RX[k]={l:0,c:[]});o.l=Math.max(0,(o.l||0)+(on?1:-1));rxBar(b.closest('[data-rk]'));
+  rxCall('pubReact',[k,'like','','',rxDev()]).then(function(d){if(d.liked!==on){rxLiked(k,d.liked)}}).catch(function(){})}
+function rxOpen(b){b.parentNode.querySelector('.rxc').classList.toggle('on')}
+function rxSend(ev,f){ev.preventDefault();var k=rxKey(f),n=f.n.value.trim(),t=f.t.value.trim(),m=f.querySelector('small'),bt=f.querySelector('button');if(t.length<2)return false;
+  bt.disabled=true;m.textContent='جاري الإرسال…';
+  rxCall('pubReact',[k,'comment',n,t,rxDev()]).then(function(){var o=RX&&RX[k]||(RX=RX||{},RX[k]={l:0,c:[]});o.c.push({n:n||'فاعل خير',t:t});var el=f.closest('[data-rk]');rxBar(el);el.querySelector('.rxc').classList.add('on');
+    var s2=el.querySelector('.rxc small');if(s2)s2.textContent='✅ شكراً — تعليقك اتنشر'}).catch(function(e){bt.disabled=false;m.textContent=e.message})
+  return false}
+rxDecorate();
+rxCall('pubReacts').then(function(d){RX=d||{};rxDecorate()}).catch(function(){});
+</script>
+<script src="/pwa.js?v=9" defer onload="drawAppBar()"></script>
 </body>
 </html>
