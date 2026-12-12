@@ -348,3 +348,22 @@ function zzKoboOrphans() {
   Logger.log('deploy ' + d.getResponseCode() + ' ' + d.getContentText().slice(0, 300));
   return 'deploy ' + d.getResponseCode();
 }
+
+/** كوبو: شيل سؤال «عدد الأيتام» (قرار أحمد 12/12 — العدد بيتحسب لوحده من الحالة الاجتماعية وأفراد الأسرة) */
+function zzKoboOrphansRemove() {
+  var tok = PropertiesService.getScriptProperties().getProperty('KOBO_TOKEN'), H = { Authorization: 'Token ' + tok };
+  var U = NX.KOBO_BASE + '/api/v2/assets/' + KOBO_ASSET + '/';
+  var a = JSON.parse(UrlFetchApp.fetch(U + '?format=json', { headers: H }).getContentText());
+  var S = a.content.survey, i = -1;
+  for (var k = 0; k < S.length; k++) if ((S[k].name || S[k].$autoname) === 'orphans') i = k;
+  if (i < 0) { Logger.log('مش موجود'); return 'مش موجود'; }
+  var js = JSON.stringify(a.content), bs = nxSheet_('كوبو_نسخة_احتياطية', ['الوقت', 'النسخة', 'جزء', 'المحتوى']), now = new Date();
+  for (var q = 0, pt = 1; q < js.length; q += 40000, pt++) bs.appendRow([now, a.deployed_version_id, pt, js.slice(q, q + 40000)]);
+  S.splice(i, 1);
+  var r = UrlFetchApp.fetch(U + '?format=json', { method: 'patch', headers: H, contentType: 'application/json', payload: JSON.stringify({ content: a.content }), muteHttpExceptions: true });
+  if (r.getResponseCode() >= 300) throw new Error('patch ' + r.getResponseCode() + ' ' + r.getContentText().slice(0, 300));
+  var v = JSON.parse(r.getContentText()).version_id;
+  var d = UrlFetchApp.fetch(U + 'deployment/?format=json', { method: 'patch', headers: H, contentType: 'application/json', payload: JSON.stringify({ active: true, version_id: v }), muteHttpExceptions: true });
+  Logger.log('deploy ' + d.getResponseCode());
+  return 'deploy ' + d.getResponseCode();
+}
