@@ -186,6 +186,7 @@ input:focus{outline:none;border-color:var(--g)}
       <button class="btn" onclick="rfOpen('')" style="margin-top:4px">📝 بحث جديد</button>
       <div class="msg" style="text-align:right;margin:8px 0 0">📶 في مكان مفيهوش نت؟ اعمل البحث من تطبيق <b>KoboCollect</b> على الموبايل، وهيوصل هنا لوحده أول ما الموبايل يتوصل بالنت. — <a href="" id="rKobo" target="_blank" rel="noopener" style="color:var(--g)">أو افتح استمارة كوبو</a></div>
     </div>
+    <div id="rStat"></div>
     <div class="card" id="rpBox"></div>
     <div class="card">
       <div class="rf chips" id="rS"></div>
@@ -364,7 +365,7 @@ function tile(href,ic,title,sub,cls,tag){
     (tag?'<i class="tag">'+tag+'</i>':'')+'<div class="ic">'+ic+'</div><div><b>'+title+'</b><br><span>'+sub+'</span></div></a>';
 }
 function render(h){
-  show('s-home'); $('logout').classList.remove('hide'); store('ansar_name',h.name); ADMIN=!!h.admin; ROLE=h.role||''; CANDIST=!!h.canDistribute; $('hBtn').classList.remove('hide'); nStart(); scLoad();
+  HH=h; show('s-home'); $('logout').classList.remove('hide'); store('ansar_name',h.name); ADMIN=!!h.admin; ROLE=h.role||''; CANDIST=!!h.canDistribute; $('hBtn').classList.remove('hide'); nStart(); scLoad();
   $('hello').textContent='أهلاً '+h.name.split(' ')[0]+' — '+h.role;
   var st=h.status||{};
   $('stats').innerHTML=
@@ -375,7 +376,7 @@ function render(h){
   if(h.canDistribute) t+=tile('../tawzee/','🎁','توزيع العطاءات','اسكان الكارنيه أو الاستمارة وتسجيل التسليم','main');
   if(h.admin||h.role==='باحث'){
     t+=tile('javascript:openFam()','🗂️','ملفات الأسر','دوّر على أسرة — اعرض ملفها، عدّل، أو اعمل لها بحث','main');
-    t+=tile('javascript:openRes()','📋','الأبحاث الاجتماعية',h.admin?'بحث جديد — ومراجعة واعتماد الأبحاث':'بحث جديد — وأبحاثك اللي اتبعتت','main');
+    t+=tile('javascript:openRes()','📋','الأبحاث الاجتماعية',h.admin?'بحث جديد — ومراجعة واعتماد الأبحاث — و📊 متابعة التحديث':'بحث جديد — وأبحاثك اللي اتبعتت','main');
   } else t+=tile(LINKS.form,'📶','استمارة البحث','استمارة كوبو');
   if(h.admin){
     t+='<div class="card" id="appCnt" style="grid-column:1/-1;text-align:right;padding:12px 14px;margin:0"><span class="msg">📲 عدد اللي نزّلوا التطبيق…</span></div>';
@@ -616,10 +617,34 @@ function fSave(){var ch={},n=0;[].forEach.call(document.querySelectorAll('#fCard
   $('eMsg').textContent='جاري حفظ '+n+' تعديل…';
   call('famSave',[PIN,FF['رقم_الملف'],ch],function(d){fOpen(FF['رقم_الملف'],'✅ اتحفظ '+d.n+' تعديل')},function(m){$('eMsg').innerHTML='<span class="err">'+esc(m)+'</span>'})}
 /* ===== الأبحاث ===== */
-var RS=null,ADMIN=false;
+var RS=null,ADMIN=false,HH=null;
+/* ===== 📊 متابعة التحديث (للإدارة): الأسر من غير تكرار — كل أسرة مرة واحدة بآخر حالة ليها ===== */
+var RGN={sharq:'شرق',qebly:'قبلي',bahary:'بحري',wast:'وسط'};
+function rStatDraw(){var box=$('rStat');if(!box)return;if(!ADMIN||!RS){box.innerHTML='';return}
+  var rank={ok:4,pend:3,hold:2,rej:1},F={},L=RS.slice().sort(function(a,b){return String(a.dt).localeCompare(String(b.dt))||(a.id-b.id)});
+  var stOf=function(r){return r.vs==='validation_status_approved'?'ok':r.vs==='validation_status_on_hold'?'hold':r.vs==='validation_status_not_approved'?'rej':'pend'};
+  L.forEach(function(r){var k=r.fn?'F'+r.fn:'N'+String(r.name||r.id).replace(/\s+/g,''),st=stOf(r),by=String(r.by||'؟').trim().replace(/^محمد ربيع.*/,'محمد ربيع'),x=F[k];
+    if(!x){F[k]={st:st,by:by,rg:RGN[r.rg]||r.rg||'؟',n:1,name:r.name,fn:r.fn};return}x.n++;if(rank[st]>rank[x.st])x.st=st;x.by=by;x.rg=RGN[r.rg]||r.rg||x.rg});
+  var S={fam:0,ok:0,pend:0,hold:0,rej:0},B={},G={},D={},dup=[],today=new Date(),d14=[];
+  Object.keys(F).forEach(function(k){var x=F[k];S.fam++;S[x.st]++;(B[x.by]=B[x.by]||{f:0,ok:0,p:0,h:0}).f++;if(x.st==='ok')B[x.by].ok++;if(x.st==='pend')B[x.by].p++;if(x.st==='hold')B[x.by].h++;
+    (G[x.rg]=G[x.rg]||{f:0,ok:0}).f++;if(x.st==='ok')G[x.rg].ok++;if(x.n>1)dup.push(x)});
+  RS.forEach(function(r){var d=String(r.dt).slice(0,10);if(d)D[d]=(D[d]||0)+1});
+  for(var i=13;i>=0;i--){var dd=new Date(today.getTime()-i*864e5),k=dd.getFullYear()+'-'+('0'+(dd.getMonth()+1)).slice(-2)+'-'+('0'+dd.getDate()).slice(-2);d14.push([k,D[k]||0])}
+  var act=HH&&HH.status?(HH.status['نشط']||0):0,pc=act?Math.round(S.ok*100/act):0,mx=Math.max.apply(null,d14.map(function(x){return x[1]}).concat([1]));
+  var tb=function(head,rows){return '<table style="width:100%;border-collapse:collapse;font-size:14px;margin-top:6px"><tr>'+head.map(function(h){return '<th style="text-align:right;border-bottom:2px solid var(--line);padding:5px">'+h+'</th>'}).join('')+'</tr>'+rows.map(function(r){return '<tr>'+r.map(function(c){return '<td style="border-bottom:1px solid var(--line);padding:5px">'+c+'</td>'}).join('')+'</tr>'}).join('')+'</table>'};
+  box.innerHTML='<details class="card" open><summary style="cursor:pointer"><b>📊 متابعة التحديث</b> <small style="color:var(--mut)">— كل أسرة مرة واحدة بآخر حالة ليها (من غير تكرار)</small></summary>'+
+   '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin-top:10px">'+
+   [['👪 أسر اتعملها بحث',S.fam],['✅ اتعتمدت',S.ok],['⏳ مستنية اعتمادك',S.pend],['↩️ مرجّعة للباحث',S.hold]].concat(S.rej?[['✖ مرفوضة',S.rej]]:[]).map(function(x){return '<div class="le" style="text-align:center"><div style="font-size:24px;font-weight:800;color:var(--g)">'+x[1]+'</div><small>'+x[0]+'</small></div>'}).join('')+'</div>'+
+   (act?'<div style="margin-top:12px"><b>التقدّم:</b> '+S.ok+' من '+act+' ملف نشط اتحدّث (<b>'+pc+'%</b>)<div style="height:12px;background:#E8EEEA;border-radius:8px;margin-top:6px;overflow:hidden"><div style="height:100%;width:'+Math.min(100,pc)+'%;background:var(--g)"></div></div></div>':'')+
+   '<h3 style="margin-top:14px;font-size:16px">حسب الباحث</h3>'+tb(['الباحث','أسر','اتعتمد','مستني','مرجّع'],Object.keys(B).sort(function(a,b){return B[b].f-B[a].f}).map(function(k){var x=B[k];return [esc(k),x.f,x.ok,x.p||'',x.h||'']}))+
+   '<h3 style="margin-top:14px;font-size:16px">حسب المنطقة</h3>'+tb(['المنطقة','أسر','اتعتمد'],Object.keys(G).sort().map(function(k){return [esc(k),G[k].f,G[k].ok]}))+
+   '<h3 style="margin-top:14px;font-size:16px">الأبحاث في آخر 14 يوم</h3><div style="display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:6px">'+d14.map(function(x){return '<div title="'+x[0]+': '+x[1]+'" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><small style="font-size:11px">'+(x[1]||'')+'</small><div style="width:100%;background:var(--g);border-radius:4px 4px 0 0;height:'+Math.round(x[1]*70/mx)+'px"></div><small style="font-size:10px;color:var(--mut)">'+x[0].slice(8)+'</small></div>'}).join('')+'</div>'+
+   (dup.length?'<details style="margin-top:12px"><summary style="cursor:pointer">🔁 أسر اتعملها أكتر من بحث ('+dup.length+')</summary>'+tb(['الأسرة','رقم الملف','عدد الأبحاث'],dup.sort(function(a,b){return b.n-a.n}).map(function(x){return [esc(x.name),esc(x.fn||'جديد'),x.n]}))+'</details>':'')+
+   '<div class="msg" style="text-align:right;margin-top:8px">«مرجّع» = آخر بحث للأسرة مرجّع للباحث يكمّله. الأسرة بتتحسب على آخر باحث عمل بحثها.</div></details>'}
+
 function openRes(){show('s-res');window.scrollTo(0,0);$('rpBox').innerHTML='<b>🖨️ طباعة استمارات البحث</b>'+(ADMIN?'<div class="msg" style="text-align:right;margin:4px 0 8px">بتتطبع ببيانات المنصة وقت الطباعة — المتوفى والمحذوف مش بيطلعوا</div><div class="f2"><div class="f"><label class="l">منطقة التوزيع</label><select id="rpZ" class="tx"><option value="">كل المناطق</option><option>بحري</option><option>قبلي</option><option>شرق ب</option><option>شرق ق</option><option>وسط</option><option>العقدة</option><option>عزبة السلام</option></select></div><div class="f"><label class="l">حالة الملف</label><select id="rpS" class="tx"><option value="">كل الحالات</option><option>نشط</option><option>انتظار</option><option>تحت المراجعة</option><option>مستبعد</option></select></div></div><div class="ra"><button class="p" onclick="rpMany()">🖨️ اطبع الاستمارات</button><button onclick="rpBlank()">📄 نموذج فاضي</button></div><div id="rpMsg"></div>':'<div class="ra" style="margin-top:8px"><button onclick="rpBlank()">📄 اطبع نموذج بحث فاضي</button></div>');$('rKobo').href=LINKS.form;$('rKd').innerHTML=ADMIN?'<a href="'+LINKS.koboData+'" target="_blank" rel="noopener" style="color:var(--mut)">📦 بيانات كوبو الكاملة (الصور والتصدير)</a>':'';if(RS){rDraw();return}
   $('rList').innerHTML='<div class="spin">جاري تحميل الأبحاث من كوبو…</div>';
-  call('researches',[PIN],function(d){RS=d.list;rDraw()},function(m){$('rList').innerHTML='<div class="card err">'+esc(m)+'</div>'})}
+  call('researches',[PIN],function(d){RS=d.list;rDraw();rStatDraw()},function(m){$('rList').innerHTML='<div class="card err">'+esc(m)+'</div>'})}
 function rLoc(r){if(r.loc)return 'https://www.google.com/maps?q='+r.loc.lat+','+r.loc.lng;return r.link||r.famLoc||''}
 function rSt(r){return r.vs==='validation_status_approved'?'ok':r.vs==='validation_status_not_approved'?'no':r.vs==='validation_status_on_hold'?'hold':'wait'}
 var RSF=null;function rSet(s){RSF=s;rDraw()}
