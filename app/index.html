@@ -335,8 +335,11 @@ var LINKS={
 };
 var PIN='';
 function $(id){return document.getElementById(id)}
-function store(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
-function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function store(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}
+  if(k==='ansar_pin')try{document.cookie='ansar_pin='+(v==null?'':encodeURIComponent(v))+';path=/;max-age='+(v==null?0:31536000)+';SameSite=Lax'}catch(e){}}
+function load(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}
+  if(v==null&&k==='ansar_pin')try{var m=document.cookie.match(/(?:^|;\s*)ansar_pin=([^;]+)/);if(m){v=decodeURIComponent(m[1]);try{localStorage.setItem(k,v)}catch(e){}}}catch(e){}
+  return v}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function call(fn,args,ok,fail){
   fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({fn:fn,args:args})})
@@ -346,11 +349,13 @@ function call(fn,args,ok,fail){
 }
 function show(id){[].forEach.call(document.querySelectorAll('main > section'),function(s){s.classList.toggle('hide',s.id!==id)});if(id!=='s-help')hClose()}
 
+var LGTRY=0;
 function doLogin(p){
   var pin=p||$('pin').value.trim(); $('loginErr').textContent='';
   if(!p) $('loginErr').innerHTML='<span style="color:var(--mut)">جاري الدخول…</span>';
   call('home',[pin],function(h){PIN=pin;store('ansar_pin',pin);render(h)},
-    function(m){if(p&&obIsNet(m)){PIN=pin;offMode();return}store('ansar_pin',null);show('s-login');$('loginErr').textContent=m});
+    function(m){if(p&&!/الرقم السري|موقوف|مالوش صلاحية/.test(String(m))){if(LGTRY<2){LGTRY++;setTimeout(function(){doLogin(p)},2500);return}PIN=pin;offMode();return}  // أي خطأ غير الرقم السري (نت ضعيف/السيرفر مشغول) ما يخرّجش الباحث
+    store('ansar_pin',null);show('s-login');$('loginErr').textContent=m});
 }
 function logout(){PIN='';clearInterval(NTT);NT=null;HV=null;$('hBtn').classList.add('hide');$('nBell').classList.add('hide');store('ansar_pin',null);store('ansar_act',null);$('pin').value='';$('hello').textContent='';$('logout').classList.add('hide');show('s-login')}
 

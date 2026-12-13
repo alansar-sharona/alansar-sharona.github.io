@@ -111,8 +111,11 @@ textarea{width:100%;font:inherit;font-size:16px;padding:10px;border:2px solid #C
 var PIN = '', ADMIN = false, ACT = null, cam = null, camOn = false, busy = false, current = null;
 function $(id){return document.getElementById(id)}
 function show(id){['s-login','s-acts','s-scan','s-bulk'].forEach(function(s){$(s).classList.toggle('hide',s!==id)})}
-function store(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}}
-function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function store(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}
+  if(k==='ansar_pin')try{document.cookie='ansar_pin='+(v==null?'':encodeURIComponent(v))+';path=/;max-age='+(v==null?0:31536000)+';SameSite=Lax'}catch(e){}}
+function load(k){var v=null;try{v=localStorage.getItem(k)}catch(e){}
+  if(v==null&&k==='ansar_pin')try{var m=document.cookie.match(/(?:^|;\s*)ansar_pin=([^;]+)/);if(m){v=decodeURIComponent(m[1]);try{localStorage.setItem(k,v)}catch(e){}}}catch(e){}
+  return v}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 var API='https://script.google.com/macros/s/AKfycbw4BoO-LLl3CN501okOdRfNuyMJgorbOII_vWyhRJtbsuKvr_4on3gBV_cjD8GcIGcZ3Q/exec';
 function call(fn,args,ok,fail){
@@ -130,7 +133,9 @@ function beep(ok){try{var c=new(window.AudioContext||window.webkitAudioContext)(
 function doLogin(p){
   var pin=p||$('pin').value.trim(); $('loginErr').textContent='';
   call('login',[pin],function(u){PIN=pin;ADMIN=u.role==='مدير النظام'||u.role==='إدارة';store('ansar_pin',pin);$('who').textContent=u.name+' — '+u.role;$('logout').classList.remove('hide');loadActs()},
-    function(m){store('ansar_pin',null);show('s-login');$('loginErr').textContent=m});
+    function(m){if(p&&!/الرقم السري|موقوف|مالوش صلاحية/.test(String(m))){if((window.LGT=(window.LGT||0)+1)<=3){setTimeout(function(){doLogin(p)},2500);return}
+      show('s-login');$('loginErr').innerHTML=esc(m)+' <button class="btn ghost" style="margin-top:8px" onclick="window.LGT=0;doLogin(load(\'ansar_pin\'))">🔄 جرّب تاني</button>';return}  // نت ضعيف/السيرفر مشغول: ما نمسحش الرقم السري
+      store('ansar_pin',null);show('s-login');$('loginErr').textContent=m});
 }
 function logout(){stopCam();PIN='';store('ansar_pin',null);store('ansar_act',null);$('who').textContent='';$('logout').classList.add('hide');$('pin').value='';show('s-login')}
 
