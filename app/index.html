@@ -1346,6 +1346,7 @@ function wgSetSave(){var S={};Object.keys(WGD.set).forEach(function(k,i){S[k]=wg
 function openPush(){show('s-push');window.scrollTo(0,0);$('puMsg').innerHTML='';puHist()}
 function puSend(){var t=$('puT').value.trim(),b=$('puB').value.trim(),l=$('puL').value.trim(),a=$('puA').value;
   if(!t||!b){$('puMsg').innerHTML='<div class="err">اكتب العنوان والرسالة</div>';return}
+  if(l&&(!/^https:\/\/\S+$/.test(l)||l.length>500)){$('puMsg').innerHTML='<div class="err">خانة «اللينك» فيها كلام مش لينك (مسافات أو نص طويل). حط اللينك لوحده بس، أو سيبها فاضية.</div>';$('puL').focus();return}
   if(!confirm('هيتبعت إشعار لـ «'+$('puA').selectedOptions[0].text+'». متأكد؟'))return;
   $('puMsg').innerHTML='<div class="msg">جاري الإرسال…</div>';
   call('pushSendAdmin',[PIN,t,b,l,a],function(d){$('puMsg').innerHTML='<div class="msg" style="color:var(--g);font-weight:700">✅ اتبعت لـ '+d.sent+' جهاز'+(d.failed?' — '+d.failed+' جهاز ما وصلهوش (اتشال من القايمة)':'')+'</div>';$('puT').value='';$('puB').value='';$('puL').value='';puHist()},
@@ -1698,6 +1699,6 @@ HELP.push({id:'score',t:'التقييم الإلكتروني (الكود الم�
   'القرار النهائي للإدارة دايماً — كود «د» معناه مرشح للاستبعاد بس، مش استبعاد.'],
   tip:'الأوزان والحدود في تاب «إعدادات_التقييم» في الشيت، وبتتعدل من غير كود. التفعيل من نفس التاب (مفعّل_للباحثين / يظهر_في_المراجعة).'});
 </script>
-<script src="/pwa.js?v=9" defer onload="appDraw()"></script>
+<script src="/pwa.js?v=10" defer onload="appDraw()"></script>
 </body>
 </html>

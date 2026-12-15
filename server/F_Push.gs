@@ -95,7 +95,7 @@ function pushSend_(title, body, link, aud) {
   var reqs = T.map(function (t) {
     var home = t.type === 'متبرع' ? PU.SITE + '/' : PU.SITE + '/app/';
     var lk = String(link || '') || home;
-    if (!/^https:\/\//.test(lk)) lk = home;
+    if (!/^https:\/\/\S+$/.test(lk) || lk.length > 500) lk = home;   // لينك فيه مسافات/كلام = نستخدم الصفحة الرئيسية بدل ما الإرسال يفشل
     return { url: url, method: 'post', contentType: 'application/json', muteHttpExceptions: true, headers: { Authorization: 'Bearer ' + tok },
       payload: JSON.stringify({ message: { token: t.token,
         notification: { title: String(title).slice(0, 80), body: String(body).slice(0, 300) },
@@ -108,7 +108,8 @@ function pushSend_(title, body, link, aud) {
       var c = r.getResponseCode();
       if (c < 300) { sent++; return; }
       failed++;
-      if (c === 404 || c === 410 || /UNREGISTERED|INVALID_ARGUMENT/.test(r.getContentText())) dead.push(T[i + j].token);
+      // نشيل الجهاز بس لو جوجل قالت إنه اتلغى فعلاً — مش لو الرسالة نفسها فيها غلط (زي لينك غلط 13/12 اللي شال أجهزة المتبرعين كلها)
+      if (c === 404 || c === 410 || /UNREGISTERED/.test(r.getContentText())) dead.push(T[i + j].token);
     });
   }
   dead.forEach(function (d) { try { pushUnregister(d); } catch (e) {} });
@@ -123,7 +124,7 @@ function pushSendAdmin(pin, title, body, link, aud) {
   if (PU.ADMIN.indexOf(u.role) < 0) throw new Error('إرسال الإشعارات للإدارة بس');
   title = String(title || '').trim(); body = String(body || '').trim(); link = String(link || '').trim();
   if (!title || !body) throw new Error('اكتب العنوان والرسالة');
-  if (link && !/^https:\/\//.test(link)) throw new Error('اللينك لازم يبدأ بـ https://');
+  if (link && (!/^https:\/\/\S+$/.test(link) || link.length > 500)) throw new Error('خانة اللينك فيها كلام مش لينك — حط اللينك لوحده أو سيبها فاضية');
   var r = pushSend_(title, body, link, aud);
   puSheet_(PU.T_LOG, PU.LOG_HDR).appendRow([now_(), u.name, puAudLabel_(aud), title, body, link, r.sent, r.failed]);
   return r;

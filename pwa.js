@@ -113,6 +113,17 @@
     var tok = localStorage.getItem('ansar_push_' + C.kind);
     if (tok && C.kind === 'team' && C.pin && C.pin()) api('pushRegister', [C.pin(), tok, C.kind, navigator.userAgent.slice(0, 120)]).catch(function () {});
   };
+  /* المتبرعين: الموبايل اللي فعّل الإشعارات قبل كده بيأكد تسجيله في السيرفر مرة في اليوم —
+   * عشان لو اتشال من القايمة بالغلط (زي 13/12) يرجع لوحده أول ما صاحبه يفتح الموقع */
+  A.syncDonor = function () {
+    try {
+      if (C.kind === 'team' || !C.api) return;
+      var tok = localStorage.getItem('ansar_push_' + C.kind), today = new Date().toISOString().slice(0, 10), k = 'ansar_push_sync_' + C.kind;
+      if (!tok || localStorage.getItem(k) === today || !('Notification' in window) || Notification.permission !== 'granted') return;
+      api('pushRegister', ['', tok, C.kind || 'donor', navigator.userAgent.slice(0, 120)]).then(function () { localStorage.setItem(k, today); }).catch(function () {});
+    } catch (e) {}
+  };
+  setTimeout(function () { A.syncDonor(); }, 6000);
   /* تفعيل الإشعارات تلقائي: أول ما التطبيق يتفتح (أو أول لمسة على الشاشة — المتصفح بيطلب لمسة عشان يسأل الإذن)
    * إلا لو صاحب الموبايل قفلها بنفسه قبل كده. الإذن لو اتسمح مرة، الموبايل بيتسجل من غير ما يسأل تاني. */
   A.auto = function () {
