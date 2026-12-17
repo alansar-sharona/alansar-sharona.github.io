@@ -555,12 +555,21 @@ function rfGrp(n){var b=n.replace(/_\d+$/,'').replace(/^paper_p\d+$/,'paper_p');
 function rfImg(inp,n,px){var fs=inp.files?[].slice.call(inp.files):[];if(!fs.length)return;var G=rfGrp(n);
   if(G&&fs.length>1){var fr=G.slice(G.indexOf(n)).filter(function(x,j){return j===0||!RF.V[x]});fs.slice(0,fr.length).forEach(function(fl,j){rfImg1(fl,fr[j],px)});return}
   rfImg1(fs[0],n,px)}
-function rfImg1(file,n,px){var url=null;try{url=URL.createObjectURL(file)}catch(e){}
-  var go=function(src){var im=new Image();im.onload=function(){var s=Math.min(1,px/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-    if(url)try{URL.revokeObjectURL(url)}catch(e){}im.src='';
-    var b64=c.toDataURL('image/jpeg',0.8).split(',')[1],name=n+'-'+Date.now()+'.jpg';c.width=c.height=0;RF.F[n]={name:name,b64:b64,mime:'image/jpeg'};RF.V[n]=name;rfMarkSave();RF.mode?rvFormDraw():rfDraw()};
-    im.onerror=function(){alert('مقدرتش أقرا الصورة — جرّب تاني أو اختارها من الاستوديو')};im.src=src};
-  if(url)go(url);else{var rd=new FileReader();rd.onload=function(){go(rd.result)};rd.readAsDataURL(file)}}
+function rfImg1(file,n,px){
+  /* 17/12: موبايلات (هواوي/أندرويد قديم) ساعات ما بتعرفش تفتح صورة الكاميرا بطريقة واحدة — بنجرّب كذا طريقة بالترتيب، ولو كلها فشلت بنرفع الصورة زي ما هي من غير تصغير */
+  var done=function(b64,mime,ext){var name=n+'-'+Date.now()+'.'+ext;RF.F[n]={name:name,b64:b64,mime:mime};RF.V[n]=name;rfMarkSave();RF.mode?rvFormDraw():rfDraw()};
+  var draw=function(src,w,h,cleanup){var s=Math.min(1,px/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));c.getContext('2d').drawImage(src,0,0,c.width,c.height);
+    if(cleanup)cleanup();var d=c.toDataURL('image/jpeg',0.8);c.width=c.height=0;if(d.length<200)return false;done(d.split(',')[1],'image/jpeg','jpg');return true};
+  var raw=function(){if(!file||!file.size)return fail();if(file.size>12*1024*1024)return alert('الصورة كبيرة جداً ('+Math.round(file.size/1048576)+' ميجا) — صوّرها بجودة أقل أو اختارها من الاستوديو');
+    var rd=new FileReader();rd.onload=function(){var r=String(rd.result||''),i=r.indexOf(',');if(i<0)return fail();var mime=(file.type||'image/jpeg'),ext=(mime.split('/')[1]||'jpg').replace('jpeg','jpg');done(r.slice(i+1),mime,ext)};rd.onerror=fail;rd.readAsDataURL(file)};
+  var fail=function(){alert('مقدرتش أقرا الصورة — جرّب تاني أو اختارها من الاستوديو')};
+  var viaBitmap=function(){if(window.createImageBitmap){createImageBitmap(file).then(function(bm){if(!draw(bm,bm.width,bm.height,function(){try{bm.close()}catch(e){}}))raw()}).catch(raw)}else raw()};
+  var viaData=function(){var rd=new FileReader();rd.onload=function(){var im=new Image();im.onload=function(){if(!draw(im,im.naturalWidth||im.width,im.naturalHeight||im.height,function(){im.src=''}))viaBitmap()};im.onerror=viaBitmap;im.src=rd.result};rd.onerror=viaBitmap;rd.readAsDataURL(file)};
+  var viaUrl=function(){var url=null;try{url=URL.createObjectURL(file)}catch(e){}if(!url)return viaData();
+    var im=new Image();im.onload=function(){if(!draw(im,im.naturalWidth||im.width,im.naturalHeight||im.height,function(){try{URL.revokeObjectURL(url)}catch(e){}im.src=''}))viaData()};im.onerror=function(){try{URL.revokeObjectURL(url)}catch(e){}viaData()};im.src=url};
+  if(!file)return fail();
+  // الكاميرا ساعات بترجّع الملف قبل ما يخلص كتابة — لو حجمه صفر نستنى شوية
+  if(!file.size)setTimeout(viaUrl,800);else viaUrl()}
 /* ===== موبايلات بتقفل المنصة وهي فاتحة الكاميرا (سامسونج وغيره لما الذاكرة تقل) =====
  * قبل ما الكاميرا تتفتح بنحفظ البحث كله (البيانات + الصور اللي اتصورت) — ولو الموبايل قفل الصفحة، أول ما الباحث يرجع بيلاقي البحث مفتوح زي ما كان */
 var RESUME=null;
