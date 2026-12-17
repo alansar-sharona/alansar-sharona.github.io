@@ -621,17 +621,18 @@ function rfCheck(){var p=RF.pages[RF.page],bad=0;
   [].forEach.call(document.querySelectorAll('#rfBody .rff'),function(el){var f=RFF[el.dataset.n],ri=el.dataset.ri,row=ri!=null?((RF.R[f.rep]||[])[ri]||{}):null,e=el.querySelector('.rferr');if(!e)return;e.textContent='';
     if(el.classList.contains('hide')||f.k==='note')return;var v=f.rep?(row[f.n]||''):(RF.V[f.n]||'');
     var req=f.req==='true'||(f.req&&f.req!=='true'&&rfEval(f.req,row));
-    if(req&&String(v).trim()===''){e.textContent='الخانة دي مطلوبة';bad++;return}
+    if(req&&String(v).trim()===''){e.textContent='الخانة دي مطلوبة';bad++;(RF.badL=RF.badL||[]).push(String(f.l||f.n).replace(/<[^>]+>/g,'').slice(0,60));return}
     if(v!==''&&f.k==='integer'&&!/^-?\d+$/.test(String(v).trim())){e.textContent='اكتب رقم صحيح';bad++;return}
     if(v!==''&&f.con&&!rfEval(f.con,row,f.k==='integer'?Number(v):v)){e.textContent=f.cm||'قيمة غير صحيحة';bad++}});
-  $('rfErr').textContent=bad?'فيه '+bad+' خانة محتاجة تتصلح':'';if(bad){var x=document.querySelector('#rfBody .rferr:not(:empty)');x&&x.scrollIntoView({block:'center'})}return !bad}
+  $('rfErr').textContent=bad?'فيه '+bad+' خانة محتاجة تتصلح'+(RF.badL&&RF.badL.length?': '+RF.badL.join('، '):''):'';RF.badL=null;if(bad){var x=document.querySelector('#rfBody .rferr:not(:empty)');x&&x.scrollIntoView({block:'center'})}return !bad}
 function rfGo(d){if(d>0&&!rfCheck())return;RF.page+=d;var p=RF.pages[RF.page];while(p&&p.skip0&&!rfCount(p)&&RF.page>0&&RF.page<RF.pages.length-1){RF.page+=d;p=RF.pages[RF.page]}rfDraw()}
 function rfTree(){var T={};
   function put(items,dst,row){items.forEach(function(f){if(f.items)return;if(f.k==='note')return;if(!rfRel(f,row))return;
     var v=f.ctx||f.n==='fn'||f.calc?rfVal(f.n,row):(row?row[f.n]:RF.V[f.n]);if(v==null||v==='')return;dst[f.n]=String(v)})}
   RF.pages.forEach(function(p){if(p.k==='repeat'){var n=rfCount(p);T[p.n]=(RF.R[p.n]||[]).slice(0,n).map(function(r){var o={};put(p.items,o,r||{});return o})}else{var o={};put(p.items,o,null);T[p.n]=o}});return T}
 function rfUid(){try{if(crypto.randomUUID)return crypto.randomUUID()}catch(e){}return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){var r=Math.random()*16|0;return (c==='x'?r:(r&3|8)).toString(16)})}
-function rfSubmit(){if(RF.busy||!rfCheck())return;RF.busy=1;[].forEach.call(document.querySelectorAll('#rfBody .sumbar button'),function(b){b.disabled=true});var files=Object.keys(RF.F).map(function(k){return RF.F[k]});
+function rfSubmit(){if(RF.busy){if(Date.now()-(RF.busyT||0)<90000){$('rfErr').innerHTML='<span class="msg">البحث بيتبعت… استنى شوية</span>';return}RF.busy=0}
+  if(!rfCheck()){var em=$('rfErr').textContent;if(em)alert('البحث ما اتبعتش — '+em);return}RF.busyT=Date.now();RF.busy=1;[].forEach.call(document.querySelectorAll('#rfBody .sumbar button'),function(b){b.disabled=true});var files=Object.keys(RF.F).map(function(k){return RF.F[k]});
   $('rfErr').innerHTML='<span class="msg">جاري إرسال البحث لكوبو'+(files.length?' مع '+files.length+' صورة':'')+'…</span>';
   call('resSubmit',[PIN,rfTree(),files,{start:RF.start,uuid:RF.uuid,prevId:RF.prev&&RF.prev.id||''}],function(d){try{localStorage.removeItem('ansar_rf_'+(RF.ctx.fn||RF.V.qr));localStorage.removeItem('ansar_rf_resume')}catch(e){}RS=null;
     $('rfBody').innerHTML='<div class="card" style="text-align:center"><div style="font-size:48px">✅</div><h2 style="color:var(--g)">البحث اتبعت</h2><div class="msg">اتسجل في كوبو باسم '+esc(d.by)+'، وهيظهر في «الأبحاث» مستني اعتماد الإدارة.</div><button class="btn" onclick="openRes()">📋 الأبحاث</button><button class="btn" style="background:#fff;color:var(--g);border:2px solid var(--g)" onclick="show(\'s-home\')">رجوع للمنصة</button></div>'},
