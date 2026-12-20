@@ -229,6 +229,7 @@ input:focus{outline:none;border-color:var(--g)}
       <div class="f"><label class="l">المنطقة</label><div class="chips" id="pRg"></div></div>
       <div class="f"><label class="l">التصنيف</label><div class="chips" id="pGr"></div></div>
       <div class="f"><label class="l">حالة الملف</label><div class="chips" id="pSt"></div></div>
+      <div class="f"><label class="l">🔄 تحديث البيانات (أبحاث المنصة/كوبو)</label><select id="pRS" class="tx"><option value="">مش مستخدم</option><option value="done">اتعملهم بحث تحديث (أي حالة)</option><option value="ok">بحثهم اتعتمد</option><option value="pend">بحثهم لسه ما اتعتمدش (مستني أو مرجّع)</option><option value="none">لسه ما اتعملهمش بحث (الباقيين)</option></select></div>
       <div class="f"><label class="l">الأيتام والعلاج</label><div class="chips" id="pXo"></div></div>
       <div class="f"><label class="l">المرافق الناقصة (أي واحد من اللي تختاره)</label><div class="chips" id="pXu"></div></div>
       <div class="f"><label class="l">الأجهزة الناقصة (أي واحد من اللي تختاره)</label><div class="chips" id="pXa"></div></div>
@@ -684,6 +685,7 @@ function rStatDraw(){var box=$('rStat');if(!box)return;if(!ADMIN||!RS){box.inner
    '<h3 style="margin-top:14px;font-size:16px">حسب المنطقة</h3>'+tb(['المنطقة','أسر','اتعتمد'],Object.keys(G).sort().map(function(k){return [esc(k),G[k].f,G[k].ok]}))+
    '<h3 style="margin-top:14px;font-size:16px">الأبحاث في آخر 14 يوم</h3><div style="display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:6px">'+d14.map(function(x){return '<div title="'+x[0]+': '+x[1]+'" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%"><small style="font-size:11px">'+(x[1]||'')+'</small><div style="width:100%;background:var(--g);border-radius:4px 4px 0 0;height:'+Math.round(x[1]*70/mx)+'px"></div><small style="font-size:10px;color:var(--mut)">'+x[0].slice(8)+'</small></div>'}).join('')+'</div>'+
    (dup.length?'<details style="margin-top:12px"><summary style="cursor:pointer">🔁 أسر اتعملها أكتر من بحث ('+dup.length+')</summary>'+tb(['الأسرة','رقم الملف','عدد الأبحاث'],dup.sort(function(a,b){return b.n-a.n}).map(function(x){return [esc(x.name),esc(x.fn||'جديد'),x.n]}))+'</details>':'')+
+   '<div class="ra" style="margin-top:12px"><button onclick="rsPrint(\'done\')">🖨️ كشف اللي اتعملهم تحديث</button><button onclick="rsPrint(\'none\')">🖨️ كشف الباقيين (لسه)</button></div>'+
    '<div class="msg" style="text-align:right;margin-top:8px">«مرجّع» = آخر بحث للأسرة مرجّع للباحث يكمّله. الأسرة بتتحسب على آخر باحث عمل بحثها.</div></details>'}
 
 function openRes(){show('s-res');window.scrollTo(0,0);$('rpBox').innerHTML='<b>🖨️ طباعة استمارات البحث</b>'+(ADMIN?'<div class="msg" style="text-align:right;margin:4px 0 8px">بتتطبع ببيانات المنصة وقت الطباعة — المتوفى والمحذوف مش بيطلعوا</div><div class="f2"><div class="f"><label class="l">منطقة التوزيع</label><select id="rpZ" class="tx"><option value="">كل المناطق</option><option>بحري</option><option>قبلي</option><option>شرق ب</option><option>شرق ق</option><option>وسط</option><option>العقدة</option><option>عزبة السلام</option></select></div><div class="f"><label class="l">حالة الملف</label><select id="rpS" class="tx"><option value="">كل الحالات</option><option>نشط</option><option>انتظار</option><option>تحت المراجعة</option><option>مستبعد</option></select></div></div><div class="ra"><button class="p" onclick="rpMany()">🖨️ اطبع الاستمارات</button><button onclick="rpBlank()">📄 نموذج فاضي</button></div><div id="rpMsg"></div>':'<div class="ra" style="margin-top:8px"><button onclick="rpBlank()">📄 اطبع نموذج بحث فاضي</button></div>');$('rKobo').href=LINKS.form;$('rKd').innerHTML=ADMIN?'<a href="'+LINKS.koboData+'" target="_blank" rel="noopener" style="color:var(--mut)">📦 بيانات كوبو الكاملة (الصور والتصدير)</a>':'';if(RS){rDraw();return}
@@ -1169,10 +1171,18 @@ function pVal(f,dv){var m=$('pVM').value;
   if(m==='kf')return f.kf==null||f.kf===''?'':Number(f.kf);
   if(m==='act'){var d=dv[f.fn];return d&&d.q?d.q:''}
   return ''}
+/* ===== كشوف التحديث: مين اتعملهم بحث ومين لسه (من أبحاث كوبو — كل أسرة بأحسن حالة ليها) ===== */
+var RSM=null,RSLOAD=0,RSP=null;
+function rsMap(){if(!RS)return null;if(RSM&&RSM.src===RS)return RSM.m;var m={},rank={ok:4,pend:3,hold:2,rej:1};
+  RS.forEach(function(r){if(!r.fn)return;var k=String(r.fn).trim(),st=r.vs==='validation_status_approved'?'ok':r.vs==='validation_status_on_hold'?'hold':r.vs==='validation_status_not_approved'?'rej':'pend';if(!m[k]||rank[st]>rank[m[k]])m[k]=st});
+  RSM={src:RS,m:m};return m}
+function rsLoad(){$('pSum').textContent='جاري تحميل الأبحاث من كوبو…';if(RSLOAD)return;RSLOAD=1;call('researches',[PIN],function(d){RS=d.list;RSLOAD=0;pUpd()},function(m){RSLOAD=0;$('pSum').innerHTML='<span class="err">'+esc(m)+'</span>'})}
+function rsPrint(m){RSP={m:m,t:m==='none'?'كشف الأسر الباقية — لسه ما اتعملهاش بحث تحديث':'كشف الأسر اللي اتعملها بحث تحديث'};openPrint()}
 function pRows(){
   if(!PD)return null;var src=$('pSrc').value,a=$('pAct').value;
   if(needAct()&&!PDA[a])return null;var dv=PDA[a]||{};
   if(!afReady())return null;var LS=pList();
+  var rsF=$('pRS')?$('pRS').value:'',RM=null;if(rsF){RM=rsMap();if(!RM){rsLoad();return null}}
   var rg=chk('pRg'),gr=chk('pGr'),st=chk('pSt'),mn=nm($('pMin').value),mx=nm($('pMax').value),xo=chk('pXo'),xu=chk('pXu'),xa=chk('pXa');
   var R=PD.fams.filter(function(f){
     if(rg.indexOf(f.rg||'غير محدد')<0||gr.indexOf(f.gr||'بدون')<0||st.indexOf(f.st||'غير محدد')<0)return false;
@@ -1184,6 +1194,7 @@ function pRows(){
     if(GF.length&&!gfOk(f))return false;
     if(AF.length&&!afOk(f))return false;
     if(LS&&(LS.mode==='in')!==!!LS.hit[f.fn])return false;
+    if(RM){var rs=RM[f.fn];if(rsF==='none'&&rs||rsF==='done'&&!rs||rsF==='ok'&&rs!=='ok'||rsF==='pend'&&!(rs&&rs!=='ok'))return false}
     var d=dv[f.fn];
     if(src==='L'&&!(d&&d.l))return false;if(src==='D'&&!(d&&d.n))return false;if(src==='N'&&d&&d.n)return false;
     return true});
@@ -1195,7 +1206,7 @@ function pRows(){
   R.sort(function(x,y){for(var k=0;k<SK.length;k++){var c=CMP[SK[k]](x,y);if(c)return c}return num(x)-num(y)});
   var n=nm($('pN').value);if(n>0)R=R.slice(0,n);
   return R.map(function(f){var d=dv[f.fn]||{};return {f:f,v:pVal(f,dv),dt:d.dt||'',by:d.by||''}})}
-function pUpd(){if(!PD)return;pAllLbl();var R=pRows();
+function pUpd(){if(!PD)return;if(window.RSP){var q=RSP;RSP=null;$('pRS').value=q.m;$('pTitle').value=q.t;if(q.m==='none')setChk('pSt',['نشط'])}pAllLbl();var R=pRows();
   if(!R){$('pSum').textContent='جاري تحميل بيانات العطاء…';return}
   var tot=0,has=$('pVM').value!=='none';R.forEach(function(r){if(!isNaN(r.v)&&r.v!=='')tot+=Number(r.v)});
   var rs={};R.forEach(function(r){rs[r.f.rg||'غير محدد']=1});
