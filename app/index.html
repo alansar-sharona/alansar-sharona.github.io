@@ -975,7 +975,8 @@ function rpForm(f,meta){f=f||{};var v=function(k){return f[k]||''},blank=!f['ر�
   var regL={'بحري':'بحري (1)','قبلي':'قبلي (2)','شرق':'شرق (3)','وسط':'وسط (4)','العقدة':'العقدة (5)','عزبة السلام':'عزبة السلام (6)'}[reg]||'';
   var tick=function(b){return b?'✓':''},has=function(k,w){return rpN(v(k)).indexOf(rpN(w))>=0};
   var h='<div class="pg">'+rpHead(f);
-  h+='<h3>بيانات الملف والبحث :'+(f._flag?'<i>(تنبيه: '+rpE(f._flag)+')</i>':'')+'</h3>'+rpT([
+  var stW=(!blank&&v('حالة_الملف')&&v('حالة_الملف')!=='نشط')?'<i>(حالة الملف: '+rpE(v('حالة_الملف'))+(v('سبب_الحالة')?' — '+rpE(v('سبب_الحالة')):'')+')</i>':'';
+  h+='<h3>بيانات الملف والبحث :'+stW+(f._flag?'<i>(تنبيه: '+rpE(f._flag)+')</i>':'')+'</h3>'+rpT([
     rpR([rpL('رقم الملف',2,'n'),rpD(v('رقم_الملف'),2),rpL('نوع البحث',2,'n'),rpV(rpCB(['جديد','تحديث'],blank?'':'تحديث'),3),rpL('تاريخ البحث',1,'n'),rpV('&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20',2)]),
     rpR([rpL('اسم الباحث',2,'n'),rpV('',5),rpL('تليفون الباحث',2,'n'),rpV('',3)]),
     rpR([rpL('مصدر الترشيح',2,'n'),rpV(rpCB(['بحث ميداني','شخص ثقة','تقدّم بنفسه','أخرى'],v('مصدر_الترشيح')),10)]),
@@ -1017,11 +1018,12 @@ function rpForm(f,meta){f=f||{};var v=function(k){return f[k]||''},blank=!f['ر�
   var obl=[['إيجار','g'],['قسط بناء','g'],['قسط علاج','g'],['قسط دراسة','g'],['جمعية','g'],['علاج شهري مستمر','n'],['ديون','n'],['',''],['',''],['','']],ic=[460,1700,650,1000,460,1300,1000,1000,1100,1890];
   h+='<div class="pg">'+rpHead(f)+'<h3>رابعا : بيانات الإيرادات والالتزامات المالية ومعلومات أخرى :</h3><table class="i"><colgroup>'+ic.map(function(w){return '<col style="width:'+(w/56.69).toFixed(2)+'mm">'}).join('')+'</colgroup>'+
     '<tr class="hh"><th class="y">م</th><th class="y">دخل الأسرة</th><th class="n">يوجد<br>(✓)</th><th class="y">المبلغ</th><th class="y">م</th><th class="y">بيان الالتزام</th><th class="y">المبلغ الكلي</th><th class="y">القسط<br>الشهري</th><th class="y">ينتهي في</th><th class="y">ملاحظات</th></tr>';
-  for(i=0;i<10;i++){var a=inc[i][2];h+='<tr class="hi"><td class="c">'+(i+1)+'</td><td'+(inc[i][1]?' class="'+inc[i][1]+'"':'')+'>'+inc[i][0]+'</td><td class="d c">'+tick(!!a)+'</td><td class="d c">'+rpE(a)+'</td><td class="c">'+(i+1)+'</td><td'+(obl[i][1]?' class="'+obl[i][1]+'"':'')+'>'+obl[i][0]+'</td><td></td><td></td><td></td><td></td></tr>'}
+  for(i=0;i<10;i++){var a=inc[i][2];h+='<tr class="hi"><td class="c">'+(i+1)+'</td><td'+(inc[i][1]?' class="'+inc[i][1]+'"':'')+'>'+inc[i][0]+'</td><td class="d c">'+tick(!!a)+'</td><td class="d c">'+rpE(a)+'</td><td class="c">'+(i+1)+'</td><td'+(obl[i][1]?' class="'+obl[i][1]+'"':'')+'>'+obl[i][0]+'</td><td></td><td class="d c">'+(i===5?rpE(num('علاج_شهري')):'')+'</td><td></td><td></td></tr>'}
   h+='</table><div class="gap"></div>'+rpT([
     rpR([rpL('مجموع الإيرادات',3,'g'),rpD(num('مجموع_الإيرادات'),1),rpL('مجموع الالتزامات',3,'g'),rpD(num('مجموع_الالتزامات'),1),rpL('صافي الدخل',2,'g'),rpD(num('صافي_الدخل'),2)]),
     rpR([rpL('أصول / ممتلكات',3,'n'),v('أصول')?rpD(v('أصول'),9):rpV(rpCB(['أرض زراعية (مساحة: ......)','مواشي (عدد: ......)','محل / مشروع','أخرى'],''),9)],'h2')]);
-  var cur=[v('التصنيف')?'التصنيف الحالي: '+v('التصنيف'):'لا يوجد تصنيف',v('حالة_الملف')?'حالة الملف: '+v('حالة_الملف'):'',f._res&&f._res.date?'آخر بحث: '+f._res.date+(f._res.by?' — '+f._res.by:''):''].filter(String).join('   —   ');
+  var st=v('حالة_الملف'),stL=['نشط','مستعففين','انتظار','مستبعد','متوفى','انتقل','موقوف مؤقتاً'];if(st&&stL.indexOf(st)<0)stL=stL.concat([st]);
+  var cur=[v('التصنيف')?'التصنيف الحالي: '+v('التصنيف'):'لا يوجد تصنيف',st?'حالة الملف: '+st+(v('سبب_الحالة')?' ('+v('سبب_الحالة')+')':''):'',f._res&&f._res.date?'آخر بحث: '+f._res.date+(f._res.by?' — '+f._res.by:''):''].filter(String).join('   —   ');
   h+='<h3>خامسا : التصنيف :</h3>'+rpT([
     rpR([rpL('التصنيف المقترح',3,'n'),rpD(blank?'':cur,9)]),
     rpR([rpL('تقدير الباحث',3,'n'),rpV(rpCB(['أ','ب','ج','د'],''),9)]),
@@ -1033,9 +1035,9 @@ function rpForm(f,meta){f=f||{};var v=function(k){return f[k]||''},blank=!f['ر�
   h+='<h3>سابعا : التوصية والاعتماد :</h3>'+rpT([
     rpR([rpL('توصية الباحث',2,'n'),rpV(rpCB(['قبول','انتظار','استبعاد'],''),10)]),
     rpR([rpL('سبب التوصية|(إجباري)',2,'n'),rpV('',10)],'h3'),
-    rpR([rpL('حالة الملف',2,'n'),rpV(rpCB(['نشط','مستعففين','انتظار','مستبعد','متوفى','انتقل','موقوف مؤقتاً'],''),10)]),
+    rpR([rpL('حالة الملف',2,'n'),rpV(rpCB(stL,blank?'':st),10)]),
     rpR([rpL('اعتماد اللجنة',2,'n'),rpV('الاسم :',4),rpV('التوقيع :',3),rpV('التاريخ :',3)]),
-    rpR([rpL('موعد البحث القادم',2,'n'),rpV('&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20',10)])]);
+    rpR([rpL('موعد البحث القادم',2,'n'),v('موعد_البحث_القادم')&&!blank?rpD(v('موعد_البحث_القادم')+'  (المسجّل — يتعدّل لو اتغيّر)',10):rpV('&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ 20',10)])]);
   h+='<div class="ft"><ul><li>نسخة من أحدث كشف لراتب العاملين بالأسرة.</li><li>تعبئة البيانات بخط واضح.</li><li>نسخ من بطاقات الهوية لجميع أفراد الأسرة.</li><li>اي معلومات غير صحيحة تعرض صاحب الاستمارة الي شطب من اللجنة.</li></ul><div class="sp"></div><div class="qr">باركود لوكيشن المنزل</div></div></div>';
   return h}
 var RP_LIBS=['https://unpkg.com/qrcode-generator@1.4.4/qrcode.js','https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js','https://unpkg.com/jspdf@2.5.1/dist/jspdf.umd.min.js'];
