@@ -191,6 +191,7 @@ input:focus{outline:none;border-color:var(--g)}
     <div class="card">
       <div class="rf chips" id="rS"></div>
       <div class="rq"><input id="rQ" class="tx" placeholder="دوّر برقم الملف أو الاسم أو الباحث" oninput="rDraw()"></div>
+      <div class="f2" style="margin-bottom:6px"><div class="f"><label class="l">منطقة التوزيع</label><select id="rZ" class="tx" onchange="rDraw()"><option value="">كل المناطق</option></select></div><div class="f"><label class="l">الباحث</label><select id="rB" class="tx" onchange="rDraw()"><option value="">كل الباحثين</option></select></div></div>
       <div class="rf chips" id="rF" style="margin-bottom:6px"><label class="chip"><input type="radio" name="rf" value="all" checked onchange="rDraw()"><span>كل اللوكيشنات</span></label><label class="chip"><input type="radio" name="rf" value="no" onchange="rDraw()"><span>ناقص لوكيشن</span></label></div>
       <div id="rSum" class="msg" style="text-align:right;margin:0"></div>
       <div id="rMsg"></div>
@@ -695,10 +696,14 @@ function rLoc(r){if(r.loc)return 'https://www.google.com/maps?q='+r.loc.lat+','+
 function rSt(r){return r.vs==='validation_status_approved'?'ok':r.vs==='validation_status_not_approved'?'no':r.vs==='validation_status_on_hold'?'hold':'wait'}
 var RSF=null;function rSet(s){RSF=s;rDraw()}
 function rDraw(){if(!RS)return;var q=$('rQ').value.trim(),f=(document.querySelector('input[name=rf]:checked')||{}).value||'all';
-  var C={wait:0,hold:0,ok:0,no:0,all:RS.length};RS.forEach(function(r){C[rSt(r)]++});
+  var z0=$('rZ').value,b0=$('rB').value,R0=RS.filter(function(r){return (!z0||(r.zn||'بدون منطقة')===z0)&&(!b0||(String(r.by||'').trim()||'بدون اسم باحث')===b0)});
+  var C={wait:0,hold:0,ok:0,no:0,all:R0.length};R0.forEach(function(r){C[rSt(r)]++});
   if(!RSF)RSF=C.wait?'wait':'all';
   $('rS').innerHTML=[['wait','⏳ مستني اعتماد'],['hold','↩ مرجّع للتعديل'],['ok','✅ معتمد'],['no','✖ مرفوض'],['all','الكل']].map(function(x){return '<label class="chip"><input type="radio" name="rs"'+(RSF===x[0]?' checked':'')+' onchange="rSet(\''+x[0]+'\')"><span>'+x[1]+' <small>'+C[x[0]]+'</small></span></label>'}).join('');
-  var L=RS.filter(function(r){if(RSF!=='all'&&rSt(r)!==RSF)return false;var has=!!rLoc(r);if(f==='no'&&has)return false;
+  var zS=$('rZ').value,bS=$('rB').value,rbN=function(r){return String(r.by||'').trim()||'بدون اسم باحث'},rzN=function(r){return r.zn||'بدون منطقة'};
+  var opt=function(el,all,vals,cur){var c={};RS.forEach(function(r){var k=vals(r);c[k]=(c[k]||0)+1});el.innerHTML='<option value="">'+all+'</option>'+Object.keys(c).sort(function(a,b){return a.localeCompare(b,'ar')}).map(function(k){return '<option'+(k===cur?' selected':'')+' value="'+esc(k)+'">'+esc(k)+' ('+c[k]+')</option>'}).join('')};
+  opt($('rZ'),'كل المناطق',rzN,zS);opt($('rB'),'كل الباحثين',rbN,bS);
+  var L=RS.filter(function(r){if(RSF!=='all'&&rSt(r)!==RSF)return false;if(zS&&rzN(r)!==zS)return false;if(bS&&rbN(r)!==bS)return false;var has=!!rLoc(r);if(f==='no'&&has)return false;
     return !q||(r.fn+' '+r.name+' '+r.by).indexOf(q)>=0});
   var miss=L.filter(function(r){return !rLoc(r)}).length;
   $('rSum').textContent='ظاهر '+L.length+' بحث'+(miss?' — منهم '+miss+' ناقص لوكيشن':'');
