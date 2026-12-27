@@ -966,7 +966,7 @@ function aTog(i){var a=AL[i];$('am'+i).innerHTML='<div class="msg">جاري…</
 /* ===== استعلام تكافل وكرامة ===== */
 var TKL=[],TK_URL='https://tk.moss.gov.eg/';
 function openTk(){show('s-tk');window.scrollTo(0,0);$('tkBody').innerHTML='<div class="spin">جاري التحميل…</div>';
-  call('tkList',[PIN],function(L){TKL=L;var z={};L.forEach(function(x){z[x.zn||'بدون منطقة']=1});var s=$('tkZ'),cur=s.value;s.innerHTML='<option value="">كل المناطق</option>'+Object.keys(z).sort().map(function(k){return '<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>'}).join('');tkDraw()},
+  call('tkList',[PIN],function(L){L.forEach(function(x,i){x.o=i});L.sort(function(a,b){return (Number(a.fn)||0)-(Number(b.fn)||0)||b.h-a.h||a.o-b.o});TKL=L;var z={};L.forEach(function(x){z[x.zn||'بدون منطقة']=1});var s=$('tkZ'),cur=s.value;s.innerHTML='<option value="">كل المناطق</option>'+Object.keys(z).sort().map(function(k){return '<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>'}).join('');tkDraw()},
   function(m){$('tkBody').innerHTML='<div class="card err">'+esc(m)+'</div>'})}
 function tkRows(){var z=$('tkZ').value,f=$('tkF').value,q=$('tkQ').value.trim();
   return TKL.map(function(x,i){x.i=i;return x}).filter(function(x){if(z&&(x.zn||'بدون منطقة')!==z)return false;
