@@ -367,3 +367,62 @@ function zzKoboOrphansRemove() {
   Logger.log('deploy ' + d.getResponseCode());
   return 'deploy ' + d.getResponseCode();
 }
+
+/* ===== استعلام تكافل وكرامة (27/12) — الفريق بيستعلم من موقع الوزارة من مصر ويسجّل النتيجة هنا ===== */
+var TK_TAB = 'استعلام_تكافل', TK_HDR = ['الرقم_القومي', 'رقم_الملف', 'الاسم', 'الصلة', 'النتيجة', 'المبلغ', 'ملاحظات', 'تاريخ_الاستعلام', 'بواسطة'];
+function tkUser_(pin) { var u = user_(pin, true); if (!(htAdmin_(u) || u.role === 'باحث')) throw new Error('للإدارة والباحثين بس'); return u; }
+function tkRead_() {
+  var sh = htSheet_(TK_TAB, TK_HDR), v = sh.getDataRange().getValues(), o = {};
+  for (var i = 1; i < v.length; i++) { var n = String(v[i][0]).replace(/\D/g, ''); if (n) o[n] = { row: i + 1, fn: String(v[i][1]).replace(/^'/, ''), res: String(v[i][4]), amt: Number(v[i][5]) || 0, note: String(v[i][6] || ''), at: v[i][7] instanceof Date ? fmt_(v[i][7], 'yyyy-MM-dd') : String(v[i][7] || ''), by: String(v[i][8] || '') }; }
+  return { sh: sh, o: o };
+}
+function tkList(pin) {
+  tkUser_(pin);
+  var t = table_('الأسر'), I = t.idx, M = table_('أفراد_الأسرة'), MI = M.idx, R = tkRead_().o, out = [], fam = {};
+  var g = function (r, I, k) { return k in I ? String(r[I[k]] == null ? '' : r[I[k]]).replace(/^'/, '').trim() : ''; };
+  var nid = function (s) { s = String(s || '').replace(/[٠-٩]/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'.indexOf(d); }).replace(/\D/g, ''); return s; };
+  t.rows.forEach(function (r) {
+    var fn = g(r, I, 'رقم_الملف'), st = g(r, I, 'حالة_الملف'); if (!fn || st === 'محذوف' || st === 'متوفى') return;
+    var zn = g(r, I, 'منطقة_التوزيع') || g(r, I, 'المنطقة'), n = nid(g(r, I, 'الرقم_القومي'));
+    fam[fn] = { zn: zn, st: st, tk: Number(g(r, I, 'تكافل_وكرامة')) || 0 };
+    out.push({ fn: fn, zn: zn, st: st, name: g(r, I, 'اسم_رب_الأسرة'), rel: 'رب الأسرة', nid: n, ok: /^[23]\d{13}$/.test(n), h: 1 });
+  });
+  M.rows.forEach(function (r) {
+    var fn = g(r, MI, 'رقم_الملف'); if (!fam[fn]) return;
+    var n = nid(g(r, MI, 'الرقم_القومي'));
+    out.push({ fn: fn, zn: fam[fn].zn, st: fam[fn].st, name: g(r, MI, 'الاسم'), rel: g(r, MI, 'صلة_القرابة'), nid: n, ok: /^[23]\d{13}$/.test(n), h: 0 });
+  });
+  out.forEach(function (x) { var q = x.ok && R[x.nid]; if (q) { x.res = q.res; x.amt = q.amt; x.note = q.note; x.at = q.at; x.by = q.by; } x.ftk = fam[x.fn].tk; });
+  return out;
+}
+function tkSave(pin, d) {
+  var u = tkUser_(pin), lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var n = String(d.nid || '').replace(/\D/g, ''), fn = String(d.fn || '').trim();
+    if (!/^[23]\d{13}$/.test(n)) throw new Error('الرقم القومي لازم يكون 14 رقم');
+    var RES = ['مستفيد', 'غير مستفيد', 'موقوف', 'مرفوض'];
+    if (RES.indexOf(d.res) < 0) throw new Error('اختار النتيجة');
+    var amt = d.res === 'مستفيد' ? Math.max(0, Math.round(Number(d.amt) || 0)) : 0;
+    if (d.res === 'مستفيد' && !amt) throw new Error('اكتب المبلغ');
+    var T = tkRead_(), sh = T.sh, row = [ "'" + n, "'" + fn, String(d.name || ''), String(d.rel || ''), d.res, amt, String(d.note || '').slice(0, 300), now_(), u.name ];
+    if (T.o[n]) sh.getRange(T.o[n].row, 1, 1, row.length).setValues([row]); else sh.appendRow(row);
+    T.o[n] = { fn: fn, res: d.res, amt: amt };
+    // مجموع تكافل الأسرة = مجموع المستفيدين من أفرادها (رب الأسرة + التابعين)
+    var t = table_('الأسر'), I = t.idx, ri = -1;
+    for (var i = 0; i < t.rows.length; i++) if (String(t.rows[i][I['رقم_الملف']]).replace(/^'/, '').trim() === fn) { ri = i; break; }
+    if (ri < 0) return { ok: true, ftk: null };
+    var M = table_('أفراد_الأسرة'), MI = M.idx, ids = [String(t.rows[ri][I['الرقم_القومي']]).replace(/\D/g, '')];
+    M.rows.forEach(function (r) { if (String(r[MI['رقم_الملف']]).replace(/^'/, '').trim() === fn) ids.push(String(r[MI['الرقم_القومي']]).replace(/\D/g, '')); });
+    ids = ids.filter(function (x) { return /^[23]\d{13}$/.test(x); });
+    var tot = 0, all = true; ids.forEach(function (x) { var q = T.o[x]; if (!q) all = false; else if (q.res === 'مستفيد') tot += q.amt; });
+    var cur = Number(t.rows[ri][I['تكافل_وكرامة']]) || 0, upd = null;
+    if ((tot > 0 || all) && tot !== cur) {
+      var r = ri + 2, dlt = tot - cur;
+      t.sh.getRange(r, I['تكافل_وكرامة'] + 1).setValue(tot || '');
+      ['مجموع_الإيرادات', 'صافي_الدخل'].forEach(function (k) { if (k in I) { var v = Number(t.rows[ri][I[k]]) || 0; t.sh.getRange(r, I[k] + 1).setValue(v + dlt); } });
+      if ('تاريخ_آخر_تحديث' in I) t.sh.getRange(r, I['تاريخ_آخر_تحديث'] + 1).setValue(now_());
+      htLog_(u.name + ' (استعلام تكافل)', fn, 'تكافل_وكرامة', cur, tot); upd = tot;
+    }
+    return { ok: true, ftk: upd === null ? cur : upd, changed: upd !== null };
+  } finally { lock.releaseLock(); }
+}

@@ -204,6 +204,20 @@ input:focus{outline:none;border-color:var(--g)}
     <div class="card"><h2>💬 تعليقات الصفحة العامة</h2><div class="msg" style="text-align:right">التعليقات بتظهر للناس على طول — لو فيه تعليق مش مناسب دوس «إخفاء».</div></div>
     <div id="rxBody"></div>
   </section>
+  <section id="s-tk" class="hide">
+    <button class="back" onclick="show('s-home')">→ رجوع للمنصة</button>
+    <div class="card"><h2>🔎 استعلام تكافل وكرامة</h2>
+      <div class="msg" style="text-align:right">دوس «انسخ وافتح» — الرقم القومي بيتنسخ وموقع الوزارة بيفتح، الصقه واستعلم، وبعدين سجّل النتيجة هنا. ⚠️ الموقع بيفتح من مصر بس. لو أكتر من فرد في الأسرة مستفيد، المجموع بيتحسب لوحده في دخل الأسرة.</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
+        <select id="tkZ" onchange="tkDraw()" style="flex:1;min-width:120px"></select>
+        <select id="tkF" onchange="tkDraw()" style="flex:1;min-width:120px"><option value="">الكل</option><option value="todo">لسه ما اتسألش</option><option value="مستفيد">مستفيد</option><option value="غير مستفيد">غير مستفيد</option><option value="موقوف">موقوف</option><option value="مرفوض">مرفوض</option><option value="bad">من غير رقم قومي سليم</option></select>
+        <input id="tkQ" placeholder="اسم أو رقم ملف أو رقم قومي" oninput="tkDraw()" style="flex:2;min-width:160px">
+        <button class="btn" style="width:auto" onclick="tkCsv()">⬇️ الليستة</button>
+      </div>
+      <div id="tkS" class="msg" style="text-align:right;margin-top:6px"></div>
+    </div>
+    <div id="tkBody"><div class="spin">جاري التحميل…</div></div>
+  </section>
   <section id="s-act" class="hide">
     <button class="back" onclick="show('s-home')">→ رجوع للمنصة</button>
     <div class="card"><h2 id="aH">⚙️ إدارة العطاءات</h2>
@@ -379,6 +393,7 @@ function render(h){
   if(h.admin||h.role==='باحث'){
     t+=tile('javascript:openFam()','🗂️','ملفات الأسر','دوّر على أسرة — اعرض ملفها، عدّل، أو اعمل لها بحث','main');
     t+=tile('javascript:openRes()','📋','الأبحاث الاجتماعية',h.admin?'بحث جديد — ومراجعة واعتماد الأبحاث — و📊 متابعة التحديث':'بحث جديد — وأبحاثك اللي اتبعتت','main');
+    t+=tile('javascript:openTk()','🔎','استعلام تكافل وكرامة','انسخ الرقم القومي وافتح موقع الوزارة — وسجّل النتيجة في الملف');
   } else t+=tile(LINKS.form,'📶','استمارة البحث','استمارة كوبو');
   if(h.admin){
     t+='<div class="card" id="appCnt" style="grid-column:1/-1;text-align:right;padding:12px 14px;margin:0"><span class="msg">📲 عدد اللي نزّلوا التطبيق…</span></div>';
@@ -948,6 +963,37 @@ var RXL=[];function rxDraw(){$('rxBody').innerHTML=RXL.length?RXL.map(function(x
 function rxTog(i){var x=RXL[i];call('rxHide',[PIN,x.id,!x.show],function(){x.show=!x.show;rxDraw()},function(m){alert(m)})}
 function aTog(i){var a=AL[i];$('am'+i).innerHTML='<div class="msg">جاري…</div>';
   call('actSave',[PIN,{code:a.code,open:!a.open}],function(){a.open=!a.open;aDraw()},function(m){$('am'+i).innerHTML='<div class="err">'+esc(m)+'</div>'})}
+/* ===== استعلام تكافل وكرامة ===== */
+var TKL=[],TK_URL='https://tk.moss.gov.eg/';
+function openTk(){show('s-tk');window.scrollTo(0,0);$('tkBody').innerHTML='<div class="spin">جاري التحميل…</div>';
+  call('tkList',[PIN],function(L){TKL=L;var z={};L.forEach(function(x){z[x.zn||'بدون منطقة']=1});var s=$('tkZ'),cur=s.value;s.innerHTML='<option value="">كل المناطق</option>'+Object.keys(z).sort().map(function(k){return '<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>'}).join('');tkDraw()},
+  function(m){$('tkBody').innerHTML='<div class="card err">'+esc(m)+'</div>'})}
+function tkRows(){var z=$('tkZ').value,f=$('tkF').value,q=$('tkQ').value.trim();
+  return TKL.map(function(x,i){x.i=i;return x}).filter(function(x){if(z&&(x.zn||'بدون منطقة')!==z)return false;
+    if(f==='todo'&&(x.res||!x.ok))return false;if(f==='bad'&&x.ok)return false;if(f&&f!=='todo'&&f!=='bad'&&x.res!==f)return false;
+    if(q&&(x.name+' '+x.fn+' '+x.nid).indexOf(q)<0)return false;return true})}
+function tkDraw(){var R=tkRows(),all=TKL.filter(function(x){return x.ok}),dn=all.filter(function(x){return x.res}).length,ben=all.filter(function(x){return x.res==='مستفيد'}).length;
+  $('tkS').innerHTML='اتسأل عن <b>'+dn+'</b> من '+all.length+' رقم — مستفيد <b>'+ben+'</b> — المعروض '+R.length;
+  var H=R.slice(0,300).map(function(x){var i=x.i,c=x.res==='مستفيد'?'#e8f5e9':x.res?'#f5f5f5':'#fff';
+    return '<div class="card" style="text-align:right;padding:10px 12px;margin:6px 0;background:'+c+'"><div><b>'+esc(x.name)+'</b> <small class="msg">— '+esc(x.rel||'')+' — ملف '+esc(x.fn)+(x.zn?' — '+esc(x.zn):'')+'</small></div>'+
+      '<div style="direction:ltr;text-align:right;font-family:monospace;font-size:15px;margin:4px 0">'+(x.nid?esc(x.nid):'—')+(x.ok?'':' <span style="color:#c00;direction:rtl">⚠️ مش رقم قومي سليم</span>')+'</div>'+
+      (x.res?'<div class="msg" style="text-align:right">آخر استعلام: <b>'+esc(x.res)+'</b>'+(x.amt?' — '+x.amt+' ج':'')+' — '+esc(x.at||'')+' — '+esc(x.by||'')+(x.note?' — '+esc(x.note):'')+'</div>':'')+
+      (x.ok?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" style="width:auto" onclick="tkOpen('+i+')">📋 انسخ وافتح</button>'+
+        '<select id="tkr'+i+'"><option value="">النتيجة…</option>'+['مستفيد','غير مستفيد','موقوف','مرفوض'].map(function(o){return '<option'+(o===x.res?' selected':'')+'>'+o+'</option>'}).join('')+'</select>'+
+        '<input id="tka'+i+'" type="number" inputmode="numeric" placeholder="المبلغ" value="'+(x.amt||'')+'" style="width:90px">'+
+        '<input id="tkn'+i+'" placeholder="ملاحظة" value="'+esc(x.note||'')+'" style="flex:1;min-width:100px">'+
+        '<button class="btn" style="width:auto" onclick="tkSave('+i+')">💾 حفظ</button></div><div id="tkm'+i+'" class="msg" style="text-align:right"></div>':'')+'</div>'}).join('');
+  $('tkBody').innerHTML=H||'<div class="card msg">مفيش أرقام بالفلتر ده</div>'+(R.length>300?'':'');if(R.length>300)$('tkBody').innerHTML+='<div class="card msg">معروض أول 300 — استخدم الفلتر أو البحث</div>'}
+function tkOpen(i){var x=TKL[i];try{navigator.clipboard.writeText(x.nid)}catch(e){}window.open(TK_URL,'_blank','noopener');var m=$('tkm'+i);if(m)m.textContent='✅ اتنسخ '+x.nid+' — الصقه في خانة الرقم القومي'}
+function tkSave(i){var x=TKL[i],r=$('tkr'+i).value,a=$('tka'+i).value,n=$('tkn'+i).value,m=$('tkm'+i);
+  if(!r){m.innerHTML='<span class="err">اختار النتيجة</span>';return}if(r==='مستفيد'&&!(Number(a)>0)){m.innerHTML='<span class="err">اكتب المبلغ</span>';return}
+  m.textContent='جاري الحفظ…';
+  call('tkSave',[PIN,{nid:x.nid,fn:x.fn,name:x.name,rel:x.rel,res:r,amt:a,note:n}],function(d){x.res=r;x.amt=r==='مستفيد'?Number(a):0;x.note=n;x.at=new Date().toISOString().slice(0,10);x.by=HH&&HH.name||'';
+    TKL.forEach(function(y){if(y.fn===x.fn&&d.ftk!==null)y.ftk=d.ftk});tkDraw();var mm=$('tkm'+i);if(mm)mm.innerHTML='✅ اتسجل'+(d.changed?' — تكافل الأسرة بقى '+d.ftk+' ج':'')},
+  function(e){m.innerHTML='<span class="err">'+esc(e)+'</span>'})}
+function tkCsv(){var R=tkRows(),q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  var L=[['رقم الملف','المنطقة','الاسم','الصلة','الرقم القومي','النتيجة','المبلغ','تاريخ الاستعلام','ملاحظات'].join(',')].concat(R.map(function(x){return [x.fn,x.zn,x.name,x.rel,x.nid?'="'+x.nid+'"':'',x.res||'',x.amt||'',x.at||'',x.note||''].map(q).join(',')}));
+  var b=new Blob(['\ufeff'+L.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='استعلام-تكافل.csv';document.body.appendChild(a);a.click();a.remove()}
 /* ===== طباعة استمارات البحث — نفس تصميم الاستمارة الورقية (صفحتين A4) ===== */
 var RP_CSS='@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:"Noto Sans Arabic",Tahoma,sans-serif;direction:rtl;color:#000;font-size:8.5pt;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
  '.pg{width:210mm;height:296.8mm;padding:5.3mm 11.9mm 6.3mm;overflow:hidden;page-break-after:always;break-after:page;position:relative}.pg:last-child{page-break-after:auto;break-after:auto}'+
