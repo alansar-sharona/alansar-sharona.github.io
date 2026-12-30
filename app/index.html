@@ -199,6 +199,16 @@ input:focus{outline:none;border-color:var(--g)}
     </div>
     <div id="rList"><div class="spin">جاري تحميل الأبحاث من كوبو…</div></div>
   </section>
+  <section id="s-perm" class="hide">
+    <button class="back" onclick="show('s-home')">→ رجوع للمنصة</button>
+    <div class="card"><h2>🔐 الصلاحيات والمناطق</h2><div class="msg" style="text-align:right">① صلاحيات كل دور. ② لكل شخص: دوره، ومناطقه (اللي بيشوفها ويشتغل عليها)، وصلاحيات زيادة أو ممنوعة عليه هو بس. مدير النظام عنده كل حاجة دايماً. كل تغيير بيتسجل في سجل التعديلات.</div></div>
+    <div id="pmBody"><div class="spin">جاري التحميل…</div></div>
+  </section>
+  <section id="s-rdel" class="hide">
+    <button class="back" onclick="openRes()">→ رجوع للأبحاث</button>
+    <div class="card"><h2>🗑 الأبحاث المحذوفة</h2><div class="msg" style="text-align:right">قبل أي حذف بتتحفظ نسخة كاملة من البحث بصوره على جوجل درايف. «استرجاع» بيبعت البحث تاني لكوبو برقم جديد ويبقى مستني اعتماد.</div></div>
+    <div id="rdBody"><div class="spin">جاري التحميل…</div></div>
+  </section>
   <section id="s-rx" class="hide">
     <button class="back" onclick="show('s-home')">→ رجوع للمنصة</button>
     <div class="card"><h2>💬 تعليقات الصفحة العامة</h2><div class="msg" style="text-align:right">التعليقات بتظهر للناس على طول — لو فيه تعليق مش مناسب دوس «إخفاء».</div></div>
@@ -206,11 +216,11 @@ input:focus{outline:none;border-color:var(--g)}
   </section>
   <section id="s-tk" class="hide">
     <button class="back" onclick="show('s-home')">→ رجوع للمنصة</button>
-    <div class="card"><h2>🔎 استعلام تكافل وكرامة</h2>
-      <div class="msg" style="text-align:right">دوس «انسخ وافتح» — الرقم القومي بيتنسخ وموقع الوزارة بيفتح، الصقه واستعلم، وبعدين سجّل النتيجة هنا. ⚠️ الموقع بيفتح من مصر بس. لو أكتر من فرد في الأسرة مستفيد، المجموع بيتحسب لوحده في دخل الأسرة.</div>
+    <div class="card"><h2 id="tkT">🔎 استعلام تكافل وكرامة</h2>
+      <div class="msg" id="tkM" style="text-align:right">دوس «انسخ وافتح» — الرقم القومي بيتنسخ وموقع الوزارة بيفتح، الصقه واستعلم، وبعدين سجّل النتيجة هنا. ⚠️ الموقع بيفتح من مصر بس. لو أكتر من فرد في الأسرة مستفيد، المجموع بيتحسب لوحده في دخل الأسرة.</div>
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">
         <select id="tkZ" onchange="tkDraw()" style="flex:1;min-width:120px"></select>
-        <select id="tkF" onchange="tkDraw()" style="flex:1;min-width:120px"><option value="">الكل</option><option value="todo">لسه ما اتسألش</option><option value="مستفيد">مستفيد</option><option value="غير مستفيد">غير مستفيد</option><option value="موقوف">موقوف</option><option value="مرفوض">مرفوض</option><option value="bad">من غير رقم قومي سليم</option></select>
+        <select id="tkF" onchange="tkDraw()" style="flex:1;min-width:120px"></select>
         <input id="tkQ" placeholder="اسم أو رقم ملف أو رقم قومي" oninput="tkDraw()" style="flex:2;min-width:160px">
         <button class="btn" style="width:auto" onclick="tkCsv()">⬇️ الليستة</button>
       </div>
@@ -245,6 +255,7 @@ input:focus{outline:none;border-color:var(--g)}
       <div class="f"><label class="l">التصنيف</label><div class="chips" id="pGr"></div></div>
       <div class="f"><label class="l">حالة الملف</label><div class="chips" id="pSt"></div></div>
       <div class="f"><label class="l">🔄 تحديث البيانات (أبحاث المنصة/كوبو)</label><select id="pRS" class="tx"><option value="">مش مستخدم</option><option value="done">اتعملهم بحث تحديث (أي حالة)</option><option value="ok">بحثهم اتعتمد</option><option value="pend">بحثهم لسه ما اتعتمدش (مستني أو مرجّع)</option><option value="none">لسه ما اتعملهمش بحث (الباقيين)</option></select></div>
+      <div class="f"><label class="l">🍲 الاستحقاق</label><select id="pEl" class="tx"><option value="">من غير «وجبة الخير فقط» (لكل العطاءات)</option><option value="all">الكل (لكشف وجبة الخير)</option><option value="wg">«وجبة الخير فقط» بس</option></select></div>
       <div class="f"><label class="l">الأيتام والعلاج</label><div class="chips" id="pXo"></div></div>
       <div class="f"><label class="l">المرافق الناقصة (أي واحد من اللي تختاره)</label><div class="chips" id="pXu"></div></div>
       <div class="f"><label class="l">الأجهزة الناقصة (أي واحد من اللي تختاره)</label><div class="chips" id="pXa"></div></div>
@@ -381,7 +392,7 @@ function tile(href,ic,title,sub,cls,tag){
     (tag?'<i class="tag">'+tag+'</i>':'')+'<div class="ic">'+ic+'</div><div><b>'+title+'</b><br><span>'+sub+'</span></div></a>';
 }
 function render(h){
-  HH=h; show('s-home'); $('logout').classList.remove('hide'); store('ansar_name',h.name); ADMIN=!!h.admin; ROLE=h.role||''; CANDIST=!!h.canDistribute; $('hBtn').classList.remove('hide'); nStart(); scLoad(); if(!window.RFRES){window.RFRES=1;setTimeout(rfResume,300)}
+  HH=h; show('s-home'); $('logout').classList.remove('hide'); store('ansar_name',h.name); ROLE=h.role||''; PERMS=h.perms||null; CANDIST=h.perms?P('dist'):!!h.canDistribute; ADMIN=h.perms?P('res_ok'):!!h.admin; $('hBtn').classList.remove('hide'); nStart(); scLoad(); if(!window.RFRES){window.RFRES=1;setTimeout(rfResume,300)}
   $('hello').textContent='أهلاً '+h.name.split(' ')[0]+' — '+h.role;
   var st=h.status||{};
   $('stats').innerHTML=
@@ -389,32 +400,33 @@ function render(h){
     '<div class="stat o"><b>'+((st['انتظار']||0)+(st['تحت المراجعة']||0))+'</b><span>انتظار ومراجعة</span></div>'+
     '<div class="stat"><b>'+(h.today||0)+'</b><span>تسليم النهارده</span></div>';
   var t='';
-  if(h.canDistribute) t+=tile('../tawzee/','🎁','توزيع العطاءات','اسكان الكارنيه أو الاستمارة وتسجيل التسليم','main');
-  if(h.admin||h.role==='باحث'){
-    t+=tile('javascript:openFam()','🗂️','ملفات الأسر','دوّر على أسرة — اعرض ملفها، عدّل، أو اعمل لها بحث','main');
-    t+=tile('javascript:openRes()','📋','الأبحاث الاجتماعية',h.admin?'بحث جديد — ومراجعة واعتماد الأبحاث — و📊 متابعة التحديث':'بحث جديد — وأبحاثك اللي اتبعتت','main');
+  if(P('dist')) t+=tile('../tawzee/','🎁','توزيع العطاءات','اسكان الكارنيه أو الاستمارة وتسجيل التسليم','main');
+  if(P('fam')) t+=tile('javascript:openFam()','🗂️','ملفات الأسر','دوّر على أسرة بالاسم أو رقم الملف أو الرقم القومي لأي فرد','main');
+  if(P('res')||P('res_ok')) t+=tile('javascript:openRes()','📋','الأبحاث الاجتماعية',P('res_ok')?'بحث جديد — ومراجعة واعتماد الأبحاث — و📊 متابعة التحديث':'بحث جديد — وأبحاثك اللي اتبعتت','main');
+  if(!P('fam')&&!P('res')) t+=tile(LINKS.form,'📶','استمارة البحث','استمارة كوبو');
+  if(P('tk')){
     t+=tile('javascript:openTk()','🔎','استعلام تكافل وكرامة','انسخ الرقم القومي وافتح موقع الوزارة — وسجّل النتيجة في الملف');
-  } else t+=tile(LINKS.form,'📶','استمارة البحث','استمارة كوبو');
-  if(h.admin){
+    t+=tile('javascript:openIns()','🏛️','استعلام التأمينات والمعاشات','انسخ الرقم القومي وافتح موقع التأمينات — وسجّل المعاش في الملف');
+  }
+  if(P('push')||P('users')){
     t+='<div class="card" id="appCnt" style="grid-column:1/-1;text-align:right;padding:12px 14px;margin:0"><span class="msg">📲 عدد اللي نزّلوا التطبيق…</span></div>';
     setTimeout(function(){call('pushStats',[PIN],function(d){var A=d.apps||{},e=$('appCnt');if(e)e.innerHTML='📲 <b>نزّلوا التطبيق:</b> '+(A.donor||0)+' متبرع — '+(A.team||0)+' من الفريق <small class="msg">(أندرويد '+(A.android||0)+' / آيفون '+(A.ios||0)+' — فتحوه الأسبوع ده '+(A.week||0)+')</small><br>🔔 <b>مفعّلين الإشعارات:</b> '+d.donors+' متبرع — '+d.team+' من الفريق'},function(){var e=$('appCnt');if(e)e.style.display='none'})},300);
-    t+=tile('javascript:openAct()','⚙️','إدارة العطاءات','عطاء جديد — فتح وقفل — وبعدين ابدأ التوزيع');
-    t+=tile(LINKS.sheet,'📊','قاعدة البيانات','الأسر والتسليمات والكفالات');
-    t+=tile(LINKS.users,'👥','المستخدمين','الحسابات والأرقام السرية');
-    t+=tile('javascript:openPrint()','🖨️','طباعة كشف','كشف توزيع أو تسليم بالمحددات اللي تختارها — PDF');
-    t+=tile('javascript:openFb()','💬','شكاوي ومقترحات','الرسايل اللي جاية من الصفحة العامة');
-    t+=tile('javascript:openFbl()','📘','بوستات فيسبوك','ضيف لينك بوست يظهر في الصفحة العامة');
-    t+=tile('javascript:openPush()','📣','إرسال إشعار','إشعار على موبايلات المتبرعين أو الفريق');
-    t+=tile('javascript:openWg()','🍲','وجبة الخير','سجّل التبرعات والأسهم — والداشبورد يتحدّث لوحده');
   }
-  if(!h.admin)t+=tile('javascript:openAct()','🎁','العطاءات','اقترح عطاء جديد (بموافقة الإدارة) — ووزّع أي عطاء مفتوح');
-  if(h.admin)t+=tile('javascript:openRx()','💬','تعليقات الصفحة','الإعجاب والتعليقات على العطاءات والمنشورات');
+  if(P('acts')) t+=tile('javascript:openAct()','⚙️','إدارة العطاءات','عطاء جديد — فتح وقفل — وبعدين ابدأ التوزيع');
+  if(P('db')) t+=tile(LINKS.sheet,'📊','قاعدة البيانات','الأسر والتسليمات والكفالات');
+  if(P('users')){t+=tile('javascript:openPerm()','🔐','الصلاحيات والمناطق','مين يعمل إيه — وكل واحد مسؤول عن أنهي منطقة');t+=tile(LINKS.users,'👥','المستخدمين','الحسابات والأرقام السرية');}
+  if(P('print')) t+=tile('javascript:openPrint()','🖨️','طباعة كشف','كشف توزيع أو تسليم بالمحددات اللي تختارها — PDF');
+  if(P('pub')){t+=tile('javascript:openFb()','💬','شكاوي ومقترحات','الرسايل اللي جاية من الصفحة العامة');t+=tile('javascript:openFbl()','📘','بوستات فيسبوك','ضيف لينك بوست يظهر في الصفحة العامة');}
+  if(P('push')) t+=tile('javascript:openPush()','📣','إرسال إشعار','إشعار على موبايلات المتبرعين أو الفريق');
+  if(P('wagba')) t+=tile('javascript:openWg()','🍲','وجبة الخير','سجّل التبرعات والأسهم — والداشبورد يتحدّث لوحده');
+  if(!P('acts'))t+=tile('javascript:openAct()','🎁','العطاءات','اقترح عطاء جديد (بموافقة الإدارة) — ووزّع أي عطاء مفتوح');
+  if(P('pub'))t+=tile('javascript:openRx()','💬','تعليقات الصفحة','الإعجاب والتعليقات على العطاءات والمنشورات');
   t+=tile('javascript:openOrg()','🏛️','الجمعية','بيانات الإشهار واللائحة ومجلس الإدارة');
   t+=tile('#','🤝','الكفالات','كفالات الأسر والمتبرعين','soon','قريباً');
   t+=tile('../','🌐','الصفحة العامة','صفحة الجمعية للناس — الأنشطة وآخر التوزيعات');
   t+=tile('javascript:openHelp()','🙋','ساعدني','شرح كل مهمة خطوة بخطوة — وفيديو لو موجود');
   $('tiles').innerHTML=t;HOME_OK=1;
-  appDraw();obBadge();obFlush(false);if(window.ANSAR_APP)ANSAR_APP.syncTeam();if(['مدير النظام','إدارة','باحث'].indexOf(h.role)>=0)famSync();
+  appDraw();obBadge();obFlush(false);if(window.ANSAR_APP)ANSAR_APP.syncTeam();if(P('fam'))famSync();
   var o=h.open||[];
   $('actsCard').classList.toggle('hide',!h.canDistribute);
   $('acts').innerHTML=o.length?o.map(function(a){return '<div><span>'+esc(a.name)+'</span><span><em>'+a.today+'</em> النهارده · '+a.total+' إجمالي</span></div>'}).join(''):'<div><span style="color:var(--mut)">مفيش عطاء مفتوح — افتحه من «إدارة العطاءات»</span></div>';
@@ -433,8 +445,8 @@ function stB(s){return '<span class="st '+(s==='نشط'?'a':s==='مستبعد'||
 function fFind(){var q=$('fQ').value.trim();if(q.length<2){$('fSum').textContent='اكتب حرفين على الأقل';return}
   $('fCard').classList.add('hide');$('fList').classList.remove('hide');$('fSum').textContent='جاري البحث…';$('fList').innerHTML='';
   call('famSearch',[PIN,q],function(d){$('fSum').textContent=d.total?('لقيت '+d.total+' أسرة'+(d.total>d.list.length?' — ظاهر أول '+d.list.length+'، دقّق البحث':'')):'مفيش أسرة بالبحث ده';
-    if(d.list.length===1){fOpen(d.list[0].fn);return}
-    $('fList').innerHTML=d.list.map(function(r){return '<div class="fr" onclick="fOpen(\''+esc(r.fn)+'\')"><div><b>'+esc(r.name)+'</b><small>'+esc(r.rg)+' — '+(r.m||'?')+' أفراد'+(r.gr?' — تصنيف '+esc(r.gr):'')+' '+stB(r.st)+'</small></div><span class="no">ملف '+esc(r.fn)+'</span></div>'}).join('')},
+    if(d.list.length===1&&!d.list[0].mem){fOpen(d.list[0].fn);return}
+    $('fList').innerHTML=d.list.map(function(r){return '<div class="fr" onclick="fOpen(\''+esc(r.fn)+'\')"><div><b>'+esc(r.name)+'</b>'+(r.mem?'<small style="color:var(--g)">👤 الرقم ده بتاع '+esc(r.mem)+' — فرد في الأسرة</small>':'')+'<small>'+esc(r.rg)+' — '+(r.m||'?')+' أفراد'+(r.gr?' — تصنيف '+esc(r.gr):'')+' '+stB(r.st)+'</small></div><span class="no">ملف '+esc(r.fn)+'</span></div>'}).join('')},
    function(m){if(obIsNet(m))return fFindLocal(q);$('fSum').innerHTML='<span class="err">'+esc(m)+'</span>'})}
 /* البحث عن أسرة من غير نت — من بيانات الأسر المحفوظة على الموبايل */
 function arN(x){return String(x||'').replace(/[٠-٩]/g,function(c){return '٠١٢٣٤٥٦٧٨٩'.indexOf(c)}).replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim()}
@@ -471,7 +483,7 @@ function fOpen(fn,okMsg){$('fList').classList.add('hide');var c=$('fCard');c.cla
     var h='<div class="card fd"><div class="h" style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:18px">'+esc(f['اسم_رب_الأسرة'])+'</b><span class="no" style="color:var(--g);font-weight:700">ملف '+esc(f['رقم_الملف'])+'</span></div>'+
       '<div class="msg" style="text-align:right">'+stB(f['حالة_الملف'])+(f['التصنيف']?' تصنيف '+esc(f['التصنيف']):'')+(f['سبب_الحالة']?' — '+esc(f['سبب_الحالة']):'')+'</div>'+
       (okMsg?'<div class="msg" style="color:var(--g);font-weight:700;text-align:right">'+okMsg+'</div>':'')+
-      '<div class="ra" style="margin:10px 0">'+(d.full?'<button onclick="fEdit()">✏️ تعديل البيانات</button>':'')+(d.full?'<button onclick="rpOne(\''+esc(f['رقم_الملف'])+'\')">🖨️ استمارة البحث</button>':'')+(ADMIN?'<button onclick="fRenum()">🔢 تغيير رقم الملف</button>':'')+(ADMIN&&f['حالة_الملف']!=='محذوف'?'<button onclick="fDel()" style="color:var(--red)">🗑 حذف الملف</button>':'')+'<button onclick="fEditRes(\''+esc(f['رقم_الملف'])+'\',\''+esc(f['الرقم_القومي']||'')+'\',this)">✏️ تعديل آخر بحث</button><button class="p" onclick="rfOpen(\''+esc(f['رقم_الملف'])+'\')">📝 بحث جديد للأسرة</button></div>'+
+      '<div class="ra" style="margin:10px 0">'+(d.full&&P('fam_edit')?'<button onclick="fEdit()">✏️ تعديل البيانات</button>':'')+(d.full?'<button onclick="rpOne(\''+esc(f['رقم_الملف'])+'\')">🖨️ استمارة البحث</button>':'')+(P('fam_del')?'<button onclick="fRenum()">🔢 تغيير رقم الملف</button>':'')+(P('fam_del')&&f['حالة_الملف']!=='محذوف'?'<button onclick="fDel()" style="color:var(--red)">🗑 حذف الملف</button>':'')+'<button onclick="fEditRes(\''+esc(f['رقم_الملف'])+'\',\''+esc(f['الرقم_القومي']||'')+'\',this)">✏️ تعديل آخر بحث</button><button class="p" onclick="rfOpen(\''+esc(f['رقم_الملف'])+'\')">📝 بحث جديد للأسرة</button></div>'+
       '<div class="msg" style="text-align:right;margin:-4px 0 6px"><a href="'+esc(koboLink(f['رقم_الملف']))+'" target="_blank" rel="noopener" style="color:var(--mut)">أو افتح الاستمارة في كوبو</a></div>'+
       '<div class="ra" style="margin:10px 0">'+(ph?'<a href="tel:'+ph+'">📞 اتصال</a>':'')+(loc?'<a class="p" href="'+esc(/^https?:/.test(loc)?loc:'https://www.google.com/maps?q='+loc)+'" target="_blank" rel="noopener">🗺️ الخريطة</a>':'')+'</div>'+
       g('بيانات رب الأسرة',[['الرقم_القومي','الرقم القومي'],['الهاتف','التليفون'],['هاتف_بديل','تليفون بديل'],['صاحب_الهاتف_البديل','صاحب البديل'],['عمل_رب_الأسرة','العمل'],['الجنس','الجنس'],['الحالة_الاجتماعية','الحالة الاجتماعية'],['الحالة_الصحية','الحالة الصحية'],['نوع_المرض','نوع المرض'],['وصف_الحالة_الصحية','وصف الحالة']])+
@@ -663,7 +675,7 @@ var FF=null,FE=[['بيانات رب الأسرة',[['اسم_رب_الأسرة','
  ['الأسرة',[['عدد_الأفراد','عدد الأفراد','n'],['عدد_الأطفال','الأطفال','n'],['طلاب_المدارس','طلاب مدارس','n'],['طلاب_الجامعة','طلاب جامعة','n'],['عدد_المرضى','المرضى','n']]],
  ['السكن والعنوان',[['المنطقة','المنطقة',['','بحري','قبلي','شرق','وسط','العقدة','عزبة السلام']],['منطقة_التوزيع','منطقة التوزيع',['','بحري','قبلي','شرق ق','شرق ب','وسط','العقدة','عزبة السلام']],['العنوان_الوصفي','العنوان'],['الشارع_الحارة','الشارع/الحارة'],['علامة_مميزة','علامة مميزة'],['اللوكيشن','اللوكيشن (لينك أو إحداثيات)'],['نوع_السكن','نوع السكن',['','تمليك','ايجار','بدون']],['قيمة_الإيجار','الإيجار','n'],['عدد_الغرف','الغرف','n'],['حالة_المبنى','حالة المبنى',['','جيد','متوسط','رديء','آيل']]]],
  ['الدخل',[['راتب_معاش','راتب/معاش','n'],['تأمينات','تأمينات','n'],['مساعدات_الشئون','الشئون','n'],['حياة_كريمة','حياة كريمة','n'],['أيتام_أرامل','أيتام/أرامل','n'],['نفقة','نفقة','n'],['تكافل_وكرامة','تكافل وكرامة','n'],['دخل_آخر','دخل آخر','n'],['مجموع_الالتزامات','الالتزامات','n']]],
- ['الملف',[['حالة_الملف','حالة الملف',['نشط','مستعففين','انتظار','تحت المراجعة','مستبعد','محذوف']],['التصنيف','التصنيف',['','أ','ب','ج','د']],['سبب_الحالة','سبب الحالة'],['ملاحظات','ملاحظات']]]];
+ ['الملف',[['حالة_الملف','حالة الملف',['نشط','مستعففين','انتظار','تحت المراجعة','مستبعد','محذوف']],['الاستحقاق','الاستحقاق',['كل العطاءات','وجبة الخير فقط']],['التصنيف','التصنيف',['','أ','ب','ج','د']],['سبب_الحالة','سبب الحالة'],['ملاحظات','ملاحظات']]]];
 function koboLink(fn){var q=encodeURIComponent(fn);return LINKS.form+'?d['+encodeURIComponent('/data/g_file/qr')+']='+q+'&d['+encodeURIComponent('/aj2LfgU3yMyhxj4QzHWjXa/g_file/qr')+']='+q}
 function fEdit(){var f=FF,c=$('fCard');
   var h='<div class="card fd"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:17px">✏️ تعديل ملف '+esc(f['رقم_الملف'])+'</b></div><div class="msg" style="text-align:right">عدّل اللي محتاج بس ودوس حفظ — كل تعديل بيتسجل باسمك</div>'+
@@ -704,7 +716,7 @@ function rStatDraw(){var box=$('rStat');if(!box)return;if(!ADMIN||!RS){box.inner
    '<div class="ra" style="margin-top:12px"><button onclick="rsPrint(\'done\')">🖨️ كشف اللي اتعملهم تحديث</button><button onclick="rsPrint(\'none\')">🖨️ كشف الباقيين (لسه)</button></div>'+
    '<div class="msg" style="text-align:right;margin-top:8px">«مرجّع» = آخر بحث للأسرة مرجّع للباحث يكمّله. الأسرة بتتحسب على آخر باحث عمل بحثها.</div></details>'}
 
-function openRes(){show('s-res');window.scrollTo(0,0);$('rpBox').innerHTML='<b>🖨️ طباعة استمارات البحث</b>'+(ADMIN?'<div class="msg" style="text-align:right;margin:4px 0 8px">بتتطبع ببيانات المنصة وقت الطباعة — المتوفى والمحذوف مش بيطلعوا</div><div class="f2"><div class="f"><label class="l">منطقة التوزيع</label><select id="rpZ" class="tx"><option value="">كل المناطق</option><option>بحري</option><option>قبلي</option><option>شرق ب</option><option>شرق ق</option><option>وسط</option><option>العقدة</option><option>عزبة السلام</option></select></div><div class="f"><label class="l">حالة الملف</label><select id="rpS" class="tx"><option value="">كل الحالات</option><option>نشط</option><option>انتظار</option><option>تحت المراجعة</option><option>مستبعد</option></select></div></div><div class="ra"><button class="p" onclick="rpMany()">🖨️ اطبع الاستمارات</button><button onclick="rpBlank()">📄 نموذج فاضي</button></div><div id="rpMsg"></div>':'<div class="ra" style="margin-top:8px"><button onclick="rpBlank()">📄 اطبع نموذج بحث فاضي</button></div>');$('rKobo').href=LINKS.form;$('rKd').innerHTML=ADMIN?'<a href="'+LINKS.koboData+'" target="_blank" rel="noopener" style="color:var(--mut)">📦 بيانات كوبو الكاملة (الصور والتصدير)</a>':'';if(RS){rDraw();return}
+function openRes(){show('s-res');window.scrollTo(0,0);$('rpBox').innerHTML='<b>🖨️ طباعة استمارات البحث</b>'+(P('print')?'<div class="msg" style="text-align:right;margin:4px 0 8px">بتتطبع ببيانات المنصة وقت الطباعة — المتوفى والمحذوف مش بيطلعوا</div><div class="f2"><div class="f"><label class="l">منطقة التوزيع</label><select id="rpZ" class="tx"><option value="">كل المناطق</option><option>بحري</option><option>قبلي</option><option>شرق ب</option><option>شرق ق</option><option>وسط</option><option>العقدة</option><option>عزبة السلام</option></select></div><div class="f"><label class="l">حالة الملف</label><select id="rpS" class="tx"><option value="">كل الحالات</option><option>نشط</option><option>انتظار</option><option>تحت المراجعة</option><option>مستبعد</option></select></div></div><div class="ra"><button class="p" onclick="rpMany()">🖨️ اطبع الاستمارات</button><button onclick="rpBlank()">📄 نموذج فاضي</button></div><div id="rpMsg"></div>':'<div class="ra" style="margin-top:8px"><button onclick="rpBlank()">📄 اطبع نموذج بحث فاضي</button></div>');$('rKobo').href=LINKS.form;$('rKd').innerHTML=(P('res_del')?'<a href="javascript:openRdel()" style="color:var(--mut);margin-left:12px">🗑 الأبحاث المحذوفة</a> ':'')+(ADMIN?'<a href="'+LINKS.koboData+'" target="_blank" rel="noopener" style="color:var(--mut)">📦 بيانات كوبو الكاملة (الصور والتصدير)</a>':'');if(RS){rDraw();return}
   $('rList').innerHTML='<div class="spin">جاري تحميل الأبحاث من كوبو…</div>';
   call('researches',[PIN],function(d){RS=d.list;rDraw();rStatDraw()},function(m){$('rList').innerHTML='<div class="card err">'+esc(m)+'</div>'})}
 function rLoc(r){if(r.loc)return 'https://www.google.com/maps?q='+r.loc.lat+','+r.loc.lng;return r.link||r.famLoc||''}
@@ -729,9 +741,9 @@ function rDraw(){if(!RS)return;var q=$('rQ').value.trim(),f=(document.querySelec
       (u?'<span class="badge ok">📍 فيه لوكيشن'+(r.loc?'':' (لينك)')+'</span>':'<span class="badge no">⚠️ ناقص لوكيشن</span>')+'</div>'+(r.note&&r.vs==='validation_status_on_hold'?'<div class="msg" style="text-align:right;margin:0 0 8px;color:#2B4C8C">↩ ملاحظة الإدارة: '+esc(r.note)+'</div>':'')+scReview(r)+
       '<div class="ra"><button class="p" onclick="rvOpen('+r.id+',\'view\')">👁 افتح البحث</button>'+(!ADMIN&&r.vs==='validation_status_on_hold'?'<button class="p" onclick="rvOpen('+r.id+',\'edit\')">✏️ عدّل البحث</button><button onclick="rvResend('+r.id+')">📤 رجّعه للمراجعة</button>':'')+(u?'<a href="'+esc(u)+'" target="_blank" rel="noopener">🗺️ الخريطة</a>':'')+
       '<button onclick="rEdit('+r.id+')">'+(u?'✏️ عدّل اللوكيشن':'➕ ضيف لوكيشن')+'</button></div>'+
-      (ADMIN&&r.vs!=='validation_status_approved'?'<div class="ra" style="margin-top:8px"><button class="p" onclick="rDecide('+r.id+',\'approve\')">✅ اعتماد البحث</button><button onclick="rvBack('+r.id+')">↩ إرجاع للباحث</button><button onclick="rDecide('+r.id+',\'reject\')">✖ رفض</button><button onclick="rDel('+r.id+')" style="color:var(--red)">🗑 حذف (مكرر/غلط)</button></div>':'')+
+      (ADMIN&&r.vs!=='validation_status_approved'?'<div class="ra" style="margin-top:8px"><button class="p" onclick="rDecide('+r.id+',\'approve\')">✅ اعتماد البحث</button><button onclick="rvBack('+r.id+')">↩ إرجاع للباحث</button><button onclick="rDecide('+r.id+',\'reject\')">✖ رفض</button>'+(P('res_del')?'<button onclick="rDel('+r.id+')" style="color:var(--red)">🗑 حذف (مكرر/غلط)</button>':'')+'</div>':'')+
       '<div id="rv'+r.id+'"></div><div id="le'+r.id+'"></div></div>'}).join('')||'<div class="card msg">مفيش أبحاث بالبحث ده</div>'}
-function rDel(id){var c=$('le'+id);if(!confirm('حذف البحث ده نهائي من كوبو؟ استخدمها للبحث المكرر أو اللي اتبعت غلط بس.'))return;
+function rDel(id){var c=$('le'+id);if(!confirm('حذف البحث ده من كوبو؟ استخدمها للبحث المكرر أو اللي اتبعت غلط بس.\n(نسخة كاملة منه بصوره بتتحفظ الأول، وتقدر ترجّعه من «الأبحاث المحذوفة»)'))return;
   c.innerHTML='<div class="msg">جاري الحذف…</div>';
   call('resDelete',[PIN,id],function(){RS=RS.filter(function(x){return x.id!==id});rDraw()},function(m){c.innerHTML='<div class="err">'+esc(m)+'</div>'})}
 /* ===== مساعدات المراجعة: القيم، والناقص، وملخص التغييرات ===== */
@@ -851,7 +863,7 @@ function rvApprove(){var d=RF.rv,go=function(nf){rvMsg('<span class="msg">جار
   if(!confirm('اعتماد البحث ده؟ بياناته هتتكتب في ملف الأسرة '+d.fam.fn+'.'))return;go('')}
 function rvReject(){var d=RF.rv;if(!confirm('رفض البحث ده؟'))return;rvMsg('<span class="msg">جاري الرفض…</span>');
   call('resDecideN',[PIN,d.id,'reject','',''],function(){rvDone('✖','البحث اترفض','')},function(m){rvMsg(esc(m))})}
-function rvDelete(){var d=RF.rv;if(!confirm('حذف البحث ده نهائي من كوبو؟ استخدمها للبحث المكرر أو اللي اتبعت غلط بس.'))return;rvMsg('<span class="msg">جاري الحذف…</span>');
+function rvDelete(){var d=RF.rv;if(!confirm('حذف البحث ده من كوبو؟ استخدمها للبحث المكرر أو اللي اتبعت غلط بس.\n(نسخة كاملة منه بصوره بتتحفظ الأول، وتقدر ترجّعه من «الأبحاث المحذوفة»)'))return;rvMsg('<span class="msg">جاري الحذف…</span>');
   call('resDelete',[PIN,d.id],function(){rvDone('🗑','البحث اتحذف','')},function(m){rvMsg(esc(m))})}
 function rvBack(id){var note=prompt('إرجاع البحث للباحث — اكتب المطلوب يعدّله إيه:');if(note==null)return;note=note.trim();if(!note){alert('لازم تكتب الملاحظة');return}
   var c=$('le'+id)||$('rfErr');if(c)c.innerHTML='<div class="msg">جاري الإرجاع…</div>';
@@ -963,37 +975,82 @@ var RXL=[];function rxDraw(){$('rxBody').innerHTML=RXL.length?RXL.map(function(x
 function rxTog(i){var x=RXL[i];call('rxHide',[PIN,x.id,!x.show],function(){x.show=!x.show;rxDraw()},function(m){alert(m)})}
 function aTog(i){var a=AL[i];$('am'+i).innerHTML='<div class="msg">جاري…</div>';
   call('actSave',[PIN,{code:a.code,open:!a.open}],function(){a.open=!a.open;aDraw()},function(m){$('am'+i).innerHTML='<div class="err">'+esc(m)+'</div>'})}
+/* ===== الأبحاث المحذوفة (30/12) ===== */
+var RDL=[];
+function openRdel(){show('s-rdel');window.scrollTo(0,0);$('rdBody').innerHTML='<div class="spin">جاري التحميل…</div>';
+  call('resDeletedList',[PIN],function(L){RDL=L;rdDraw()},function(m){$('rdBody').innerHTML='<div class="card err">'+esc(m)+'</div>'})}
+function rdDraw(){$('rdBody').innerHTML=RDL.length?RDL.map(function(x,i){var done=x.st!=='محذوف';
+  return '<div class="card" style="text-align:right;padding:10px 12px;margin:6px 0'+(done?';opacity:.6':'')+'"><b>'+esc(x.name||'—')+'</b> <small class="msg">— ملف '+esc(x.fn||'—')+' — بحث '+esc(x.id)+' — الباحث '+esc(x.by||'—')+' — '+esc(x.dt||'')+'</small>'+
+   '<div class="msg" style="text-align:right">اتحذف '+esc(x.at)+' بواسطة '+esc(x.del)+(done?' — <b>'+esc(x.st)+'</b>'+(x.nid?' (البحث الجديد '+esc(x.nid)+')':''):'')+'</div>'+
+   (done?'':'<div class="ra" style="margin-top:6px"><button class="p" onclick="rdBack('+i+')">↩ استرجاع البحث</button></div>')+'<div id="rdm'+i+'"></div></div>'}).join(''):'<div class="card msg">مفيش أبحاث محذوفة من وقت ما الحماية اشتغلت</div>'}
+function rdBack(i){var x=RDL[i];if(!confirm('ترجّع بحث '+(x.name||x.id)+'؟ هيرجع لكوبو برقم جديد ومستني اعتماد.'))return;$('rdm'+i).innerHTML='<div class="msg">جاري الاسترجاع…</div>';
+  call('resRestore',[PIN,x.row],function(d){x.st='اترجع';x.nid=d.id?'K'+d.id:'';RS=null;rdDraw()},function(m){$('rdm'+i).innerHTML='<div class="err">'+esc(m)+'</div>'})}
+/* ===== الصلاحيات والمناطق (30/12) ===== */
+var PM=null;
+function openPerm(){show('s-perm');window.scrollTo(0,0);$('pmBody').innerHTML='<div class="spin">جاري التحميل…</div>';
+  call('permGet',[PIN],function(d){PM=d;PM.chg={};pmDraw()},function(m){$('pmBody').innerHTML='<div class="card err">'+esc(m)+'</div>'})}
+function pmDraw(){var d=PM,R=d.roles,ck=function(r,k){return d.matrix[r].indexOf(k)>=0};
+  var h='<div class="card" style="overflow-x:auto"><h3 style="margin-top:0">① صلاحيات الأدوار</h3><table style="width:100%;border-collapse:collapse;font-size:14px"><tr><th style="text-align:right;padding:6px">الصلاحية</th>'+R.map(function(r){return '<th style="padding:6px">'+esc(r)+'</th>'}).join('')+'<th style="padding:6px;color:var(--mut)">مدير النظام</th></tr>'+
+   d.perms.map(function(p){return '<tr style="border-top:1px solid var(--line)"><td style="padding:6px;text-align:right">'+esc(p.n)+'</td>'+R.map(function(r){return '<td style="text-align:center"><input type="checkbox" '+(ck(r,p.k)?'checked ':'')+(p.k==='users'?'disabled ':'')+'onchange="pmRole(\''+r+'\',\''+p.k+'\',this.checked)"></td>'}).join('')+'<td style="text-align:center;color:var(--mut)">✓</td></tr>'}).join('')+'</table></div>';
+  h+='<div class="card"><h3 style="margin-top:0">② الأشخاص</h3>'+d.users.map(function(u,i){var zs=u.zones==='الكل'?['الكل']:u.zones.split(/[,،]/).map(function(x){return x.trim()}).filter(String);
+    var eff=pmEff(u);
+    return '<details style="border-top:1px solid var(--line);padding:8px 0"'+(PM.open===i?' open':'')+' ontoggle="if(this.open)PM.open='+i+'"><summary style="cursor:pointer"><b>'+esc(u.name)+'</b> <small class="msg">— '+esc(u.role||'—')+' — '+esc(u.zones)+(u.active&&u.active!=='نعم'?' — ⛔ موقوف':'')+(u.plus.length||u.minus.length?' — ✳️ استثناءات':'')+'</small></summary>'+
+     '<div class="f2" style="margin-top:8px"><div class="f"><label class="l">الدور</label><select class="tx" onchange="pmU('+i+',\'role\',this.value)">'+d.allRoles.map(function(r){return '<option'+(r===u.role?' selected':'')+'>'+r+'</option>'}).join('')+(d.allRoles.indexOf(u.role)<0?'<option selected>'+esc(u.role)+'</option>':'')+'</select></div>'+
+     '<div class="f"><label class="l">فعّال</label><select class="tx" onchange="pmU('+i+',\'active\',this.value)">'+['نعم','لا'].map(function(o){return '<option'+(o===(u.active||'نعم')?' selected':'')+'>'+o+'</option>'}).join('')+'</select></div></div>'+
+     '<label class="l">المناطق اللي مسؤول عنها</label><div class="chips">'+['الكل'].concat(d.zones).map(function(z){return '<label class="chip"><input type="checkbox"'+(zs.indexOf(z)>=0?' checked':'')+' onchange="pmZ('+i+',\''+z+'\',this.checked)"><span>'+z+'</span></label>'}).join('')+'</div>'+
+     '<label class="l" style="margin-top:8px">الصلاحيات (✓ عنده — تقدر تزود أو تمنع عليه هو بس)</label><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px">'+d.perms.map(function(p){var v=u.plus.indexOf(p.k)>=0?'+':u.minus.indexOf(p.k)>=0?'-':'';
+       return '<div style="display:flex;gap:6px;align-items:center;font-size:13px"><select style="width:auto" onchange="pmX('+i+',\''+p.k+'\',this.value)"><option value=""'+(v===''?' selected':'')+'>زي الدور</option><option value="+"'+(v==='+'?' selected':'')+'>➕ زيادة</option><option value="-"'+(v==='-'?' selected':'')+'>⛔ ممنوع</option></select><span>'+(eff[p.k]?'✅':'▫️')+' '+esc(p.n)+'</span></div>'}).join('')+'</div></details>'}).join('')+'</div>';
+  h+='<div id="pmMsg" class="msg"></div><button class="btn" onclick="pmSave()">💾 حفظ الصلاحيات</button>';
+  $('pmBody').innerHTML=h}
+function pmEff(u){var o={};if(u.role==='مدير النظام'){PM.perms.forEach(function(p){o[p.k]=1});return o}(PM.matrix[u.role]||[]).forEach(function(k){o[k]=1});u.plus.forEach(function(k){o[k]=1});u.minus.forEach(function(k){delete o[k]});return o}
+function pmRole(r,k,on){var a=PM.matrix[r],i=a.indexOf(k);if(on&&i<0)a.push(k);if(!on&&i>=0)a.splice(i,1);PM.mx=1;pmDraw()}
+function pmU(i,k,v){PM.users[i][k]=v;PM.chg[i]=1;pmDraw()}
+function pmZ(i,z,on){var u=PM.users[i],zs=u.zones==='الكل'?[]:u.zones.split(/[,،]/).map(function(x){return x.trim()}).filter(String);
+  if(z==='الكل'){zs=on?[]:zs}else{var j=zs.indexOf(z);if(on&&j<0)zs.push(z);if(!on&&j>=0)zs.splice(j,1)}
+  u.zones=(z==='الكل'&&on)||!zs.length?'الكل':PM.zones.filter(function(x){return zs.indexOf(x)>=0}).join('،');PM.chg[i]=1;pmDraw()}
+function pmX(i,k,v){var u=PM.users[i];u.plus=u.plus.filter(function(x){return x!==k});u.minus=u.minus.filter(function(x){return x!==k});if(v==='+')u.plus.push(k);if(v==='-')u.minus.push(k);PM.chg[i]=1;pmDraw()}
+function pmSave(){var us=Object.keys(PM.chg).map(function(i){var u=PM.users[i];return {i:u.i,role:u.role,active:u.active||'نعم',zones:u.zones,plus:u.plus,minus:u.minus}});
+  if(!us.length&&!PM.mx){$('pmMsg').textContent='مفيش حاجة اتغيرت';return}$('pmMsg').textContent='جاري الحفظ…';
+  call('permSave',[PIN,{matrix:PM.mx?PM.matrix:null,users:us}],function(d){$('pmMsg').innerHTML='✅ اتحفظ ('+d.n+' تغيير) — اللي اتغيرت صلاحياته يقفل المنصة ويفتحها تاني';PM.chg={};PM.mx=0},function(m){$('pmMsg').innerHTML='<span class="err">'+esc(m)+'</span>'})}
 /* ===== استعلام تكافل وكرامة ===== */
-var TKL=[],TK_URL='https://tk.moss.gov.eg/';
-function openTk(){show('s-tk');window.scrollTo(0,0);$('tkBody').innerHTML='<div class="spin">جاري التحميل…</div>';
-  call('tkList',[PIN],function(L){L.forEach(function(x,i){x.o=i});L.sort(function(a,b){return (Number(a.fn)||0)-(Number(b.fn)||0)||b.h-a.h||a.o-b.o});TKL=L;var z={};L.forEach(function(x){z[x.zn||'بدون منطقة']=1});var s=$('tkZ'),cur=s.value;s.innerHTML='<option value="">كل المناطق</option>'+Object.keys(z).sort().map(function(k){return '<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>'}).join('');tkDraw()},
+var TKL=[],TK_URL='https://tk.moss.gov.eg/',TKK='tk';
+/* نفس الشاشة لاستعلامين: تكافل وكرامة، والتأمينات والمعاشات (30/12) */
+var TKC={tk:{t:'🔎 استعلام تكافل وكرامة',list:'tkList',save:'tkSave',url:'https://tk.moss.gov.eg/',res:['مستفيد','غير مستفيد','موقوف','مرفوض'],ben:'مستفيد',csv:'استعلام-تكافل',lbl:'تكافل',
+   m:'دوس «انسخ وافتح» — الرقم القومي بيتنسخ وموقع الوزارة بيفتح، الصقه واستعلم، وبعدين سجّل النتيجة هنا. ⚠️ الموقع بيفتح من مصر بس. لو أكتر من فرد في الأسرة مستفيد، المجموع بيتحسب لوحده في دخل الأسرة.'},
+ ins:{t:'🏛️ استعلام التأمينات والمعاشات',list:'insList',save:'insSave',url:'https://www.nosi.gov.eg/',res:['صاحب معاش','مؤمن عليه (شغال)','مش مؤمن عليه','مش لاقيه'],ben:'صاحب معاش',csv:'استعلام-تأمينات',lbl:'التأمينات',
+   m:'دوس «انسخ وافتح» — الرقم القومي بيتنسخ وموقع الهيئة القومية للتأمين الاجتماعي بيفتح (أو اتصل بـ 16217). سجّل النتيجة: «صاحب معاش» بالمبلغ بيتجمع في خانة «تأمينات» في دخل الأسرة، و«مؤمن عليه (شغال)» يعني له شغل متأمّن عليه (من غير مبلغ).'}};
+function openIns(){openTk('ins')}
+function openTk(k){TKK=k==='ins'?'ins':'tk';var C=TKC[TKK];TK_URL=C.url;$('tkT').textContent=C.t;$('tkM').textContent=C.m;
+  $('tkF').innerHTML='<option value="">الكل</option><option value="todo">لسه ما اتسألش</option>'+C.res.map(function(o){return '<option value="'+o+'">'+o+'</option>'}).join('')+'<option value="bad">من غير رقم قومي سليم</option>';
+  show('s-tk');window.scrollTo(0,0);$('tkBody').innerHTML='<div class="spin">جاري التحميل…</div>';TKL=[];
+  call(C.list,[PIN],function(L){L.forEach(function(x,i){x.o=i});L.sort(function(a,b){return (Number(a.fn)||0)-(Number(b.fn)||0)||b.h-a.h||a.o-b.o});TKL=L;var z={};L.forEach(function(x){z[x.zn||'بدون منطقة']=1});var s=$('tkZ'),cur=s.value;s.innerHTML='<option value="">كل المناطق</option>'+Object.keys(z).sort().map(function(k){return '<option'+(k===cur?' selected':'')+'>'+esc(k)+'</option>'}).join('');tkDraw()},
   function(m){$('tkBody').innerHTML='<div class="card err">'+esc(m)+'</div>'})}
 function tkRows(){var z=$('tkZ').value,f=$('tkF').value,q=$('tkQ').value.trim();
   return TKL.map(function(x,i){x.i=i;return x}).filter(function(x){if(z&&(x.zn||'بدون منطقة')!==z)return false;
     if(f==='todo'&&(x.res||!x.ok))return false;if(f==='bad'&&x.ok)return false;if(f&&f!=='todo'&&f!=='bad'&&x.res!==f)return false;
     if(q&&(x.name+' '+x.fn+' '+x.nid).indexOf(q)<0)return false;return true})}
-function tkDraw(){var R=tkRows(),all=TKL.filter(function(x){return x.ok}),dn=all.filter(function(x){return x.res}).length,ben=all.filter(function(x){return x.res==='مستفيد'}).length;
-  $('tkS').innerHTML='اتسأل عن <b>'+dn+'</b> من '+all.length+' رقم — مستفيد <b>'+ben+'</b> — المعروض '+R.length;
-  var H=R.slice(0,300).map(function(x){var i=x.i,c=x.res==='مستفيد'?'#e8f5e9':x.res?'#f5f5f5':'#fff';
+function tkDraw(){var R=tkRows(),all=TKL.filter(function(x){return x.ok}),dn=all.filter(function(x){return x.res}).length,C=TKC[TKK],ben=all.filter(function(x){return x.res===C.ben}).length;
+  $('tkS').innerHTML='اتسأل عن <b>'+dn+'</b> من '+all.length+' رقم — '+C.ben+' <b>'+ben+'</b> — المعروض '+R.length;
+  var H=R.slice(0,300).map(function(x){var i=x.i,c=x.res===C.ben?'#e8f5e9':x.res?'#f5f5f5':'#fff';
     return '<div class="card" style="text-align:right;padding:10px 12px;margin:6px 0;background:'+c+'"><div><b>'+esc(x.name)+'</b> <small class="msg">— '+esc(x.rel||'')+' — ملف '+esc(x.fn)+(x.zn?' — '+esc(x.zn):'')+'</small></div>'+
       '<div style="direction:ltr;text-align:right;font-family:monospace;font-size:15px;margin:4px 0">'+(x.nid?esc(x.nid):'—')+(x.ok?'':' <span style="color:#c00;direction:rtl">⚠️ مش رقم قومي سليم</span>')+'</div>'+
       (x.res?'<div class="msg" style="text-align:right">آخر استعلام: <b>'+esc(x.res)+'</b>'+(x.amt?' — '+x.amt+' ج':'')+' — '+esc(x.at||'')+' — '+esc(x.by||'')+(x.note?' — '+esc(x.note):'')+'</div>':'')+
       (x.ok?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" style="width:auto" onclick="tkOpen('+i+')">📋 انسخ وافتح</button>'+
-        '<select id="tkr'+i+'"><option value="">النتيجة…</option>'+['مستفيد','غير مستفيد','موقوف','مرفوض'].map(function(o){return '<option'+(o===x.res?' selected':'')+'>'+o+'</option>'}).join('')+'</select>'+
-        '<input id="tka'+i+'" type="number" inputmode="numeric" placeholder="المبلغ" value="'+(x.amt||'')+'" style="width:90px">'+
+        '<select id="tkr'+i+'"><option value="">النتيجة…</option>'+C.res.map(function(o){return '<option'+(o===x.res?' selected':'')+'>'+o+'</option>'}).join('')+'</select>'+
+        '<input id="tka'+i+'" type="number" inputmode="numeric" placeholder="'+(TKK==='ins'?'المعاش':'المبلغ')+'" value="'+(x.amt||'')+'" style="width:90px">'+
         '<input id="tkn'+i+'" placeholder="ملاحظة" value="'+esc(x.note||'')+'" style="flex:1;min-width:100px">'+
         '<button class="btn" style="width:auto" onclick="tkSave('+i+')">💾 حفظ</button></div><div id="tkm'+i+'" class="msg" style="text-align:right"></div>':'')+'</div>'}).join('');
   $('tkBody').innerHTML=H||'<div class="card msg">مفيش أرقام بالفلتر ده</div>'+(R.length>300?'':'');if(R.length>300)$('tkBody').innerHTML+='<div class="card msg">معروض أول 300 — استخدم الفلتر أو البحث</div>'}
 function tkOpen(i){var x=TKL[i];try{navigator.clipboard.writeText(x.nid)}catch(e){}window.open(TK_URL,'_blank','noopener');var m=$('tkm'+i);if(m)m.textContent='✅ اتنسخ '+x.nid+' — الصقه في خانة الرقم القومي'}
 function tkSave(i){var x=TKL[i],r=$('tkr'+i).value,a=$('tka'+i).value,n=$('tkn'+i).value,m=$('tkm'+i);
-  if(!r){m.innerHTML='<span class="err">اختار النتيجة</span>';return}if(r==='مستفيد'&&!(Number(a)>0)){m.innerHTML='<span class="err">اكتب المبلغ</span>';return}
+  if(!r){m.innerHTML='<span class="err">اختار النتيجة</span>';return}var C=TKC[TKK];if(r===C.ben&&!(Number(a)>0)){m.innerHTML='<span class="err">اكتب المبلغ</span>';return}
   m.textContent='جاري الحفظ…';
-  call('tkSave',[PIN,{nid:x.nid,fn:x.fn,name:x.name,rel:x.rel,res:r,amt:a,note:n}],function(d){x.res=r;x.amt=r==='مستفيد'?Number(a):0;x.note=n;x.at=new Date().toISOString().slice(0,10);x.by=HH&&HH.name||'';
-    TKL.forEach(function(y){if(y.fn===x.fn&&d.ftk!==null)y.ftk=d.ftk});tkDraw();var mm=$('tkm'+i);if(mm)mm.innerHTML='✅ اتسجل'+(d.changed?' — تكافل الأسرة بقى '+d.ftk+' ج':'')},
+  call(C.save,[PIN,{nid:x.nid,fn:x.fn,name:x.name,rel:x.rel,res:r,amt:a,note:n}],function(d){x.res=r;x.amt=r===C.ben?Number(a):0;x.note=n;x.at=new Date().toISOString().slice(0,10);x.by=HH&&HH.name||'';
+    TKL.forEach(function(y){if(y.fn===x.fn&&d.ftk!==null)y.ftk=d.ftk});tkDraw();var mm=$('tkm'+i);if(mm)mm.innerHTML='✅ اتسجل'+(d.changed?' — '+C.lbl+' الأسرة بقى '+d.ftk+' ج':'')},
   function(e){m.innerHTML='<span class="err">'+esc(e)+'</span>'})}
 function tkCsv(){var R=tkRows(),q=function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
   var L=[['رقم الملف','المنطقة','الاسم','الصلة','الرقم القومي','النتيجة','المبلغ','تاريخ الاستعلام','ملاحظات'].join(',')].concat(R.map(function(x){return [x.fn,x.zn,x.name,x.rel,x.nid?'="'+x.nid+'"':'',x.res||'',x.amt||'',x.at||'',x.note||''].map(q).join(',')}));
-  var b=new Blob(['\ufeff'+L.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='استعلام-تكافل.csv';document.body.appendChild(a);a.click();a.remove()}
+  var b=new Blob(['\ufeff'+L.join('\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=TKC[TKK].csv+'.csv';document.body.appendChild(a);a.click();a.remove()}
 /* ===== طباعة استمارات البحث — نفس تصميم الاستمارة الورقية (صفحتين A4) ===== */
 var RP_CSS='@page{size:A4;margin:0}*{box-sizing:border-box}html,body{margin:0;padding:0}body{font-family:"Noto Sans Arabic",Tahoma,sans-serif;direction:rtl;color:#000;font-size:8.5pt;line-height:1.3;-webkit-print-color-adjust:exact;print-color-adjust:exact}'+
  '.pg{width:210mm;height:296.8mm;padding:5.3mm 11.9mm 6.3mm;overflow:hidden;page-break-after:always;break-after:page;position:relative}.pg:last-child{page-break-after:auto;break-after:auto}'+
@@ -1235,9 +1292,10 @@ function pRows(){
   if(!PD)return null;var src=$('pSrc').value,a=$('pAct').value;
   if(needAct()&&!PDA[a])return null;var dv=PDA[a]||{};
   if(!afReady())return null;var LS=pList();
-  var rsF=$('pRS')?$('pRS').value:'',RM=null;if(rsF){RM=rsMap();if(!RM){rsLoad();return null}}
+  var rsF=$('pRS')?$('pRS').value:'',RM=null,elF=$('pEl')?$('pEl').value:'';if(rsF){RM=rsMap();if(!RM){rsLoad();return null}}
   var rg=chk('pRg'),gr=chk('pGr'),st=chk('pSt'),mn=nm($('pMin').value),mx=nm($('pMax').value),xo=chk('pXo'),xu=chk('pXu'),xa=chk('pXa');
   var R=PD.fams.filter(function(f){
+    if(elF===''&&f.el==='وجبة الخير فقط'||elF==='wg'&&f.el!=='وجبة الخير فقط')return false;
     if(rg.indexOf(f.rg||'غير محدد')<0||gr.indexOf(f.gr||'بدون')<0||st.indexOf(f.st||'غير محدد')<0)return false;
     if(mn>0&&f.m<mn||mx>0&&f.m>mx)return false;
     if(src==='kf'&&f.kf==null)return false;
@@ -1264,7 +1322,7 @@ function pUpd(){if(!PD)return;if(window.RSP){var q=RSP;RSP=null;$('pRS').value=q
   var tot=0,has=$('pVM').value!=='none';R.forEach(function(r){if(!isNaN(r.v)&&r.v!=='')tot+=Number(r.v)});
   var rs={};R.forEach(function(r){rs[r.f.rg||'غير محدد']=1});
   $('pSum').innerHTML='هيطلع <b>'+R.length+'</b> أسرة في '+(Object.keys(rs).length===1?'منطقة واحدة':Object.keys(rs).length+' مناطق')+(has?' — الإجمالي <b>'+fv(tot)+'</b> '+esc($('pUnit').value):'');
-  var v={};['pKind','pTitle','pType','pSrc','pAct','pMin','pMax','pSort','pSort2','pSort3','pN','pVM','pFix','pT1','pT2','pV1','pV2','pV3','pUnit','pOr','pSigs'].forEach(function(k){v[k]=$(k).value});
+  var v={};['pKind','pTitle','pType','pSrc','pAct','pMin','pMax','pSort','pSort2','pSort3','pN','pVM','pFix','pT1','pT2','pV1','pV2','pV3','pUnit','pOr','pSigs','pEl'].forEach(function(k){if($(k))v[k]=$(k).value});
   store('ansar_print',JSON.stringify({v:v,c:{pRg:chk('pRg'),pGr:chk('pGr'),pSt:chk('pSt'),pCols:chk('pCols'),pXo:chk('pXo'),pXu:chk('pXu'),pXa:chk('pXa')},per:$('pPer').checked?1:0,sum:$('pSumT').checked?1:0}))}
 
 /* ===== فلاتر العطاءات (أخد / ما أخدش / مدرج في كشف) + قائمة أسر محددة ===== */
@@ -1432,7 +1490,9 @@ function puHist(){$('puH').innerHTML='<div class="spin">جاري التحميل�
 (function(){var p=load('ansar_pin');if(p)doLogin(p);else show('s-login')})();
 /* ===== ساعدني ===== */
 /* كل موضوع: id (نفس «معرّف_الموضوع» في تاب فيديوهات_المساعدة)، العنوان، الأدوار (all / admin / sys / res / dist)، الخطوات، ونصيحة */
-var ROLE='',CANDIST=false;
+var ROLE='',CANDIST=false,PERMS=null;
+/* الصلاحيات (30/12) — بتيجي من السيرفر في home؛ لو سيرفر قديم بنحسبها من الدور */
+function P(k){if(PERMS)return PERMS.indexOf(k)>=0;if(ROLE==='مدير النظام')return true;if(ROLE==='إدارة')return k!=='users';if(ROLE==='باحث')return ['fam','res','tk'].indexOf(k)>=0;return k==='dist'&&CANDIST}
 var HELP=[
  {id:'pin',t:'نسيت الرقم السري (PIN) أو مش عارف أدخل',r:['all'],s:[
   'الرقم السري بتاخده من إدارة الجمعية بس — مفيش زرار «نسيت الرقم».',
