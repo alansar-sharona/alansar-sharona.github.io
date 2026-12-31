@@ -129,6 +129,12 @@ input:focus{outline:none;border-color:var(--g)}
 .nt .bd{flex:1;min-width:0}.nt b{font-size:14px}.nt p{margin:2px 0 6px;font-size:14px;line-height:1.6;word-wrap:break-word}
 .nt small{color:var(--mut);font-size:12px}
 .nt .ra button{min-width:0;flex:0 0 auto;padding:6px 12px;font-size:13px}
+.acT{display:flex;gap:6px;margin:0 0 12px}.acT button{flex:1;border:1.5px solid var(--g);background:#fff;color:var(--g);border-radius:12px;padding:9px 4px;font:inherit;font-weight:700;cursor:pointer}.acT button.on{background:var(--g);color:#fff}
+.acK{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.acK div{background:#fff;border-radius:16px;padding:12px 6px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.06)}.acK b{display:block;font-size:21px;line-height:1.3}.acK span{font-size:12px;color:var(--mut)}
+.acBig{text-align:center;padding:18px 8px}.acBig b{display:block;font-size:34px;color:var(--g)}.acBig span{color:var(--mut);font-size:14px}
+.acTb{width:100%;border-collapse:collapse;font-size:14px}.acTb th{color:var(--mut);font-weight:700;font-size:12px;text-align:right;padding:6px 4px;border-bottom:2px solid var(--line)}.acTb td{padding:8px 4px;border-bottom:1px solid #EEF2EF;vertical-align:top}.acTb .n{text-align:left;direction:ltr;white-space:nowrap;font-variant-numeric:tabular-nums}
+.acIn{color:var(--g)}.acOut{color:var(--red)}.acChip{display:inline-block;background:#F0F5F2;border-radius:12px;padding:6px 10px;margin:3px;font-size:14px}
+.acBar{display:flex;align-items:flex-end;gap:4px;height:130px;border-bottom:1px solid var(--line);padding-top:6px}.acBar div{flex:1;display:flex;gap:1px;align-items:flex-end;height:100%}.acBar i{flex:1;display:block;border-radius:3px 3px 0 0}.acBarL{display:flex;gap:4px;font-size:10px;color:var(--mut)}.acBarL span{flex:1;text-align:center}
 </style>
 </head>
 <body>
@@ -208,6 +214,12 @@ input:focus{outline:none;border-color:var(--g)}
     <button class="back" onclick="openRes()">→ رجوع للأبحاث</button>
     <div class="card"><h2>🗑 الأبحاث المحذوفة</h2><div class="msg" style="text-align:right">قبل أي حذف بتتحفظ نسخة كاملة من البحث بصوره على جوجل درايف. «استرجاع» بيبعت البحث تاني لكوبو برقم جديد ويبقى مستني اعتماد.</div></div>
     <div id="rdBody"><div class="spin">جاري التحميل…</div></div>
+  </section>
+  <section id="s-acc" class="hide">
+    <button class="back" onclick="show('s-home')">→ رجوع للمنصة</button>
+    <div class="card" style="padding:12px 16px"><h2 style="margin:0">💰 الحسابات</h2><div class="msg" id="accUp" style="text-align:right;margin-top:4px"></div></div>
+    <div class="acT"><button id="acT1" onclick="accTab('dash')">📊 الداشبورد</button><button id="acT2" onclick="accTab('me')">👤 حساب شخص</button><button id="acT3" onclick="accTab('as')">🏠 الأصول</button></div>
+    <div id="accBody"><div class="spin">جاري التحميل…</div></div>
   </section>
   <section id="s-rx" class="hide">
     <button class="back" onclick="show('s-home')">→ رجوع للمنصة</button>
@@ -392,7 +404,7 @@ function tile(href,ic,title,sub,cls,tag){
     (tag?'<i class="tag">'+tag+'</i>':'')+'<div class="ic">'+ic+'</div><div><b>'+title+'</b><br><span>'+sub+'</span></div></a>';
 }
 function render(h){
-  HH=h; show('s-home'); $('logout').classList.remove('hide'); store('ansar_name',h.name); ROLE=h.role||''; PERMS=h.perms||null; CANDIST=h.perms?P('dist'):!!h.canDistribute; ADMIN=h.perms?P('res_ok'):!!h.admin; $('hBtn').classList.remove('hide'); nStart(); scLoad(); if(!window.RFRES){window.RFRES=1;setTimeout(rfResume,300)}
+  HH=h; show('s-home'); $('logout').classList.remove('hide'); store('ansar_name',h.name); ROLE=h.role||''; PERMS=h.perms||null; window.NAME=h.name||''; CANDIST=h.perms?P('dist'):!!h.canDistribute; ADMIN=h.perms?P('res_ok'):!!h.admin; $('hBtn').classList.remove('hide'); nStart(); scLoad(); if(!window.RFRES){window.RFRES=1;setTimeout(rfResume,300)}
   $('hello').textContent='أهلاً '+h.name.split(' ')[0]+' — '+h.role;
   var st=h.status||{};
   $('stats').innerHTML=
@@ -413,6 +425,7 @@ function render(h){
     setTimeout(function(){call('pushStats',[PIN],function(d){var A=d.apps||{},e=$('appCnt');if(e)e.innerHTML='📲 <b>نزّلوا التطبيق:</b> '+(A.donor||0)+' متبرع — '+(A.team||0)+' من الفريق <small class="msg">(أندرويد '+(A.android||0)+' / آيفون '+(A.ios||0)+' — فتحوه الأسبوع ده '+(A.week||0)+')</small><br>🔔 <b>مفعّلين الإشعارات:</b> '+d.donors+' متبرع — '+d.team+' من الفريق'},function(){var e=$('appCnt');if(e)e.style.display='none'})},300);
   }
   if(P('acts')) t+=tile('javascript:openAct()','⚙️','إدارة العطاءات','عطاء جديد — فتح وقفل — وبعدين ابدأ التوزيع');
+  if(P('acc')) t+=tile('javascript:openAcc()','💰','الحسابات','الأرصدة ومع مين كام — وكشف حساب أي شخص — والأصول');
   if(P('db')) t+=tile(LINKS.sheet,'📊','قاعدة البيانات','الأسر والتسليمات والكفالات');
   if(P('users')){t+=tile('javascript:openPerm()','🔐','الصلاحيات والمناطق','مين يعمل إيه — وكل واحد مسؤول عن أنهي منطقة');t+=tile(LINKS.users,'👥','المستخدمين','الحسابات والأرقام السرية');}
   if(P('print')) t+=tile('javascript:openPrint()','🖨️','طباعة كشف','كشف توزيع أو تسليم بالمحددات اللي تختارها — PDF');
@@ -1012,6 +1025,104 @@ function pmX(i,k,v){var u=PM.users[i];u.plus=u.plus.filter(function(x){return x!
 function pmSave(){var us=Object.keys(PM.chg).map(function(i){var u=PM.users[i];return {i:u.i,role:u.role,active:u.active||'نعم',zones:u.zones,plus:u.plus,minus:u.minus}});
   if(!us.length&&!PM.mx){$('pmMsg').textContent='مفيش حاجة اتغيرت';return}$('pmMsg').textContent='جاري الحفظ…';
   call('permSave',[PIN,{matrix:PM.mx?PM.matrix:null,users:us}],function(d){$('pmMsg').innerHTML='✅ اتحفظ ('+d.n+' تغيير) — اللي اتغيرت صلاحياته يقفل المنصة ويفتحها تاني';PM.chg={};PM.mx=0},function(m){$('pmMsg').innerHTML='<span class="err">'+esc(m)+'</span>'})}
+/* ===== الحسابات — عرض بس (31/12). التسجيل في الإكسيل، والمنصة بتتحدّث لما أحمد يطلب ===== */
+/* حسابات الأنصار — نفس قواعد الإكسيل */
+function accCalc(D){
+  var I={};D.cols.forEach(function(c,i){I[c]=i});
+  var EGP=(D.lists.currencies[0]||'جنيه مصري');
+  var R=D.rows.map(function(r,ix){var g=function(c){var v=r[I[c]];return v==null?'':v};
+    var cur=String(g('AF')||'').trim()||EGP;
+    return {i:ix,dt:String(g('B')),type:String(g('C')).trim(),acc:String(g('D')).trim(),amt:Number(g('E'))||0,who:String(g('F')).trim(),via:String(g('G')).trim(),
+      to:String(g('H')).trim(),toVia:String(g('I')).trim(),toAcc:String(g('J')).trim(),donor:String(g('K')).trim(),item:String(g('L')).trim(),
+      kind:String(g('M')).trim(),qty:g('N'),month:g('O'),desc:String(g('P')).trim(),img:String(g('Q')).trim(),note:String(g('R')).trim(),cur:cur,famt:Number(g('AG'))||0}});
+  var IN={'وارد':1,'اشتراك':1},OUT={'مصروف':1,'مرتب الإمام':1},MOVE={'تحويل':1,'تسييل':1};
+  R.forEach(function(x){x.tacc=x.toAcc||x.acc;x.u=IN[x.type]?x.amt:(OUT[x.type]||MOVE[x.type])?-x.amt:0;x.v=MOVE[x.type]?x.amt:0;
+    x.fx=(x.cur!==EGP&&x.famt)?(x.type==='وارد عملة'?x.famt:-x.famt):0});
+  var accs={};D.lists.accounts.forEach(function(a){accs[a]={name:a,inn:0,out:0,tr:0,fx:{}}});
+  var A=function(a){return accs[a]||(accs[a]={name:a,inn:0,out:0,tr:0,fx:{}})};
+  var ppl={};var P=function(p){return ppl[p]||(ppl[p]={name:p,via:{},acc:{},fx:{},total:0})};
+  D.lists.people.forEach(P);
+  var fxTot={},mon={};
+  R.forEach(function(x){
+    if(IN[x.type])A(x.acc).inn+=x.amt;
+    if(OUT[x.type])A(x.acc).out+=x.amt;
+    if(MOVE[x.type]&&x.tacc!==x.acc){A(x.tacc).tr+=x.amt;A(x.acc).tr-=x.amt}
+    if(x.u&&x.who){var p=P(x.who);p.via[x.via]=(p.via[x.via]||0)+x.u;p.acc[x.acc]=(p.acc[x.acc]||0)+x.u;p.total+=x.u}
+    if(x.v&&x.to){var q=P(x.to);q.via[x.toVia]=(q.via[x.toVia]||0)+x.v;q.acc[x.tacc]=(q.acc[x.tacc]||0)+x.v;q.total+=x.v}
+    if(x.fx){A(x.acc).fx[x.cur]=(A(x.acc).fx[x.cur]||0)+x.fx;if(x.who){var pf=P(x.who).fx;pf[x.cur]=(pf[x.cur]||0)+x.fx}
+      var t=fxTot[x.cur]||(fxTot[x.cur]={inn:0,out:0,egp:0});if(x.fx>0)t.inn+=x.fx;else{t.out+=-x.fx;t.egp+=x.amt}}
+    var m=String(x.dt).slice(0,7);if(/^\d{4}-\d\d$/.test(m)){var o=mon[m]||(mon[m]={inn:0,out:0});if(IN[x.type])o.inn+=x.amt;if(OUT[x.type])o.out+=x.amt}
+  });
+  var list=Object.keys(accs).map(function(k){var a=accs[k];a.bal=a.inn-a.out+a.tr;return a});
+  var tot={inn:0,out:0,bal:0};list.forEach(function(a){tot.inn+=a.inn;tot.out+=a.out;tot.bal+=a.bal});
+  return {rows:R,accounts:list,people:ppl,fx:fxTot,months:mon,tot:tot,EGP:EGP};
+}
+function accStatement(C,name,f){f=f||{};var out=[],bal=0;
+  C.rows.forEach(function(x){var d=0,how='';
+    if(x.who===name&&x.u){if(f.acc&&f.acc!==x.acc)return;if(f.via&&f.via!==x.via)return;d=x.u;how=x.via}
+    else if(x.to===name&&x.v){if(f.acc&&f.acc!==x.tacc)return;if(f.via&&f.via!==x.toVia)return;d=x.v;how=x.toVia}
+    if(!d)return;
+    if(f.from&&x.dt<f.from){bal+=d;return}
+    if(f.to&&x.dt>f.to)return;
+    bal+=d;out.push({x:x,d:d,how:how,bal:bal})});
+  return out}
+
+
+var ACD=null,ACC=null,ACP='';
+function af(n){n=Math.round((Number(n)||0)*100)/100;return n.toLocaleString('en-US',{maximumFractionDigits:2})}
+function openAcc(){show('s-acc');window.scrollTo(0,0);$('accBody').innerHTML='<div class="spin">جاري التحميل…</div>';
+  call('accGet',[PIN],function(d){ACD=d;ACC=accCalc(d);$('accUp').textContent='آخر تحديث للأرقام: '+(d.updated||'—')+' — التسجيل بيتم في ملف الإكسيل، والأرقام هنا للعرض بس';accTab(ACP?'me':'dash')},
+  function(m){$('accBody').innerHTML='<div class="card err">'+esc(m)+'</div>'})}
+function accTab(t){['dash','me','as'].forEach(function(k,i){$('acT'+(i+1)).className=k===t?'on':''});if(t==='dash')accDash();if(t==='me')accMe();if(t==='as')accAs();window.scrollTo(0,0)}
+function accFxLine(o){return Object.keys(o||{}).filter(function(k){return Math.round(o[k]*100)}).map(function(k){return af(o[k])+' '+esc(k)}).join(' + ')}
+function accDash(){var C=ACC,T=C.tot,h='';
+  h+='<div class="acK"><div><b class="acIn">'+af(T.inn)+'</b><span>💰 وصل</span></div><div><b class="acOut">'+af(T.out)+'</b><span>🧾 اتصرف</span></div><div><b>'+af(T.bal)+'</b><span>✅ الرصيد (ج)</span></div></div>';
+  var fx=Object.keys(C.fx).filter(function(k){return Math.round((C.fx[k].inn-C.fx[k].out)*100)});
+  if(fx.length){h+='<div class="card" style="margin-top:12px;background:#FFF9EC"><b>💵 فلوس بعملة تانية لسه ما اتصرفتش</b><div style="margin-top:6px">'+fx.map(function(k){var w=Object.keys(C.people).filter(function(p){return Math.round((C.people[p].fx[k]||0)*100)}).map(function(p){return esc(p)+' ('+af(C.people[p].fx[k])+')'}).join('، ');
+    return '<div class="acChip"><b>'+af(C.fx[k].inn-C.fx[k].out)+' '+esc(k)+'</b>'+(w?' — مع '+w:'')+'</div>'}).join('')+'</div><div class="msg" style="text-align:right">مش داخلة في الرصيد بالجنيه — بتدخل يوم ما تتصرف.</div></div>'}
+  var A=C.accounts.filter(function(a){return a.inn||a.out||a.tr}).sort(function(a,b){return b.bal-a.bal});
+  h+='<div class="card" style="margin-top:12px"><b>📂 رصيد كل حساب</b><table class="acTb" style="margin-top:6px"><tr><th>الحساب</th><th class="n">وصل</th><th class="n">اتصرف</th><th class="n">الرصيد</th></tr>'+
+    A.map(function(a){var fx=accFxLine(a.fx);return '<tr><td>'+esc(a.name)+(fx?'<br><small style="color:#8A4B0B">+ '+fx+'</small>':'')+'</td><td class="n acIn">'+af(a.inn)+'</td><td class="n acOut">'+af(a.out)+'</td><td class="n"><b'+(a.bal<-0.5?' class="acOut"':'')+'>'+af(a.bal)+'</b></td></tr>'}).join('')+'</table>'+
+    (A.some(function(a){return a.tr})?'<div class="msg" style="text-align:right">الرصيد = وصل − اتصرف ± التحويلات بين الحسابات</div>':'')+'</div>';
+  var P=Object.keys(C.people).map(function(k){return C.people[k]}).filter(function(p){return Math.round(p.total)||accFxLine(p.fx)}).sort(function(a,b){return b.total-a.total});
+  h+='<div class="card"><b>👤 مع مين كام</b><table class="acTb" style="margin-top:6px">'+P.map(function(p){var fx=accFxLine(p.fx);
+    return '<tr onclick="ACP=\''+esc(p.name).replace(/'/g,"\\'")+'\';accTab(\'me\')" style="cursor:pointer"><td>'+esc(p.name)+(fx?'<br><small style="color:#8A4B0B">+ '+fx+'</small>':'')+'</td><td class="n"><b>'+af(p.total)+'</b> ج</td><td style="width:20px;color:var(--mut)">‹</td></tr>'}).join('')+'</table><div class="msg" style="text-align:right">دوس على الاسم يفتح حسابه</div></div>';
+  var M=Object.keys(C.months).sort().slice(-12),mx=1;M.forEach(function(m){mx=Math.max(mx,C.months[m].inn,C.months[m].out)});
+  if(M.length)h+='<div class="card"><b>📈 الوارد والمنصرف بالشهور</b> <small class="msg"><span class="acIn">■</span> وارد <span class="acOut">■</span> منصرف</small><div class="acBar" style="margin-top:8px">'+M.map(function(m){var o=C.months[m];
+    return '<div title="'+m+': وارد '+af(o.inn)+' — منصرف '+af(o.out)+'"><i style="height:'+Math.max(1,o.inn/mx*100)+'%;background:var(--g)"></i><i style="height:'+Math.max(1,o.out/mx*100)+'%;background:var(--red)"></i></div>'}).join('')+'</div><div class="acBarL">'+M.map(function(m){return '<span>'+m.slice(5)+'/'+m.slice(2,4)+'</span>'}).join('')+'</div></div>';
+  $('accBody').innerHTML=h}
+function accDesc(x,mine){var t=x.type;
+  if(t==='تحويل')return mine?'تحويل لـ '+x.to:'تحويل من '+x.who;
+  if(t==='تسييل')return 'تسييل من '+x.via+' لـ '+x.toVia;
+  var s=t+(x.donor?' — '+x.donor:'');if(x.desc)s+=' — '+x.desc;else if(x.item)s+=' — '+x.item;return s}
+function accMe(){var C=ACC,names=Object.keys(C.people).filter(function(k){var p=C.people[k];return Math.round(p.total)||accFxLine(p.fx)||C.rows.some(function(x){return x.who===k||x.to===k})});
+  if(!ACP||names.indexOf(ACP)<0)ACP=names.indexOf(window.NAME)>=0?window.NAME:(names[0]||'');
+  var h='<div class="card" style="padding:12px 16px"><label class="l">اختار الاسم</label><select class="tx" onchange="ACP=this.value;accMe()" style="width:100%;font-size:18px">'+names.map(function(n){return '<option'+(n===ACP?' selected':'')+'>'+esc(n)+'</option>'}).join('')+'</select></div>';
+  var p=C.people[ACP];if(!p){$('accBody').innerHTML=h+'<div class="card msg">مفيش حساب</div>';return}
+  var fx=accFxLine(p.fx);
+  h+='<div class="card acBig"><span>معاك دلوقتي</span><b>'+af(p.total)+' ج</b>'+(fx?'<div style="color:#8A4B0B;font-weight:700">+ '+fx+' <small>(لسه ما اتصرفتش)</small></div>':'')+'</div>';
+  var V=Object.keys(p.via).filter(function(k){return Math.round(p.via[k])}),A=Object.keys(p.acc).filter(function(k){return Math.round(p.acc[k])});
+  if(V.length)h+='<div class="card"><b>📍 الفلوس دي فين</b><div style="margin-top:6px">'+V.map(function(k){return '<span class="acChip">'+esc(k||'بدون وسيلة')+': <b>'+af(p.via[k])+'</b></span>'}).join('')+'</div></div>';
+  if(A.length)h+='<div class="card"><b>📂 تبع أنهي حساب</b><div style="margin-top:6px">'+A.map(function(k){return '<span class="acChip">'+esc(k)+': <b>'+af(p.acc[k])+'</b></span>'}).join('')+'</div></div>';
+  var f=window.ACF||{};
+  h+='<details class="card"'+(f.acc||f.from||f.to?' open':'')+'><summary style="cursor:pointer"><b>🔎 فلتر</b> <small class="msg">(الحساب / الفترة)</small></summary><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><select id="acfA" style="flex:1;min-width:140px"><option value="">كل الحسابات</option>'+C.accounts.map(function(a){return '<option'+(a.name===f.acc?' selected':'')+'>'+esc(a.name)+'</option>'}).join('')+'</select><input id="acfF" type="date" value="'+(f.from||'')+'" style="flex:1;font-size:15px;padding:8px"><input id="acfT" type="date" value="'+(f.to||'')+'" style="flex:1;font-size:15px;padding:8px"></div><div style="display:flex;gap:6px"><button class="btn" style="margin-top:8px" onclick="window.ACF={acc:$(\'acfA\').value,from:$(\'acfF\').value,to:$(\'acfT\').value};accMe()">تطبيق</button><button class="btn" style="margin-top:8px;background:#fff;color:var(--g);border:1.5px solid var(--g)" onclick="window.ACF={};accMe()">مسح</button></div></details>';
+  var S=accStatement(C,ACP,f),all=window.ACALL;var L=all?S.slice().reverse():S.slice(-40).reverse();
+  h+='<div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><b>🧾 الحركات</b><button class="allb" onclick="accPrint()">🖨️ طباعة الكشف</button></div><table class="acTb" style="margin-top:6px"><tr><th>التاريخ</th><th>البيان</th><th class="n">داخل</th><th class="n">خارج</th><th class="n">الرصيد</th></tr>'+
+    L.map(function(e){var x=e.x;return '<tr><td style="white-space:nowrap;font-size:12px">'+esc(x.dt)+'</td><td>'+esc(accDesc(x,e.d<0))+'<br><small class="msg">'+esc(x.acc)+(e.how?' — '+esc(e.how):'')+(x.cur!==C.EGP&&x.famt?' — '+af(x.famt)+' '+esc(x.cur):'')+'</small></td><td class="n acIn">'+(e.d>0?af(e.d):'')+'</td><td class="n acOut">'+(e.d<0?af(-e.d):'')+'</td><td class="n">'+af(e.bal)+'</td></tr>'}).join('')+'</table>'+
+    (S.length>40&&!all?'<button class="allb" style="margin-top:8px" onclick="window.ACALL=1;accMe()">عرض كل الحركات ('+S.length+')</button>':'')+(!S.length?'<div class="msg">مفيش حركات</div>':'')+'</div>';
+  $('accBody').innerHTML=h;window.ACALL=0}
+function accPrint(){var C=ACC,p=C.people[ACP],f=window.ACF||{},S=accStatement(C,ACP,f);
+  var w=window.open('','_blank');if(!w)return;
+  w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>كشف حساب '+esc(ACP)+'</title><style>body{font-family:system-ui,sans-serif;padding:16px}h1{font-size:20px;color:#14713A;margin:0}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}th,td{border:1px solid #ccc;padding:5px}th{background:#14713A;color:#fff}.n{text-align:left;direction:ltr}</style></head><body><h1>جمعية الأنصار بشارونة — كشف حساب: '+esc(ACP)+'</h1><div>'+(f.acc?'الحساب: '+esc(f.acc)+' — ':'')+(f.from||f.to?'الفترة: '+esc(f.from||'')+' → '+esc(f.to||''):'')+' — الرصيد: <b>'+af(p.total)+' ج</b>'+(accFxLine(p.fx)?' + '+accFxLine(p.fx):'')+' — حتى تحديث '+esc(ACD.updated||'')+'</div><table><tr><th>التاريخ</th><th>البيان</th><th>الحساب</th><th>الوسيلة</th><th>داخل</th><th>خارج</th><th>الرصيد</th></tr>'+
+    S.map(function(e){var x=e.x;return '<tr><td>'+esc(x.dt)+'</td><td>'+esc(accDesc(x,e.d<0))+'</td><td>'+esc(x.acc)+'</td><td>'+esc(e.how)+'</td><td class="n">'+(e.d>0?af(e.d):'')+'</td><td class="n">'+(e.d<0?af(-e.d):'')+'</td><td class="n">'+af(e.bal)+'</td></tr>'}).join('')+'</table></body></html>');
+  w.document.close();setTimeout(function(){w.print()},400)}
+function accAs(){var d=ACD,H=d.assetHdr||[],ix=function(k){return H.indexOf(k)};
+  var R=(d.assets||[]).map(function(r){return {n:r[ix('الأصل')],t:r[ix('النوع')],d:r[ix('الوصف / المواصفات')],dt:r[ix('تاريخ الحصول عليه')],how:r[ix('طريقة الحصول')],from:r[ix('من مين')],v:Number(r[ix('القيمة (ج)')])||0,pl:r[ix('المكان')],who:r[ix('المسؤول (العهدة)')],st:r[ix('الحالة')],note:r[ix('ملاحظات')]}});
+  var tot=R.reduce(function(a,x){return a+x.v},0),fix=R.filter(function(x){return /صيان|عطل|بايظ/.test(x.st||'')}).length;
+  var h='<div class="acK"><div><b>'+R.length+'</b><span>🏠 عدد الأصول</span></div><div><b>'+af(tot)+'</b><span>💰 قيمتها (ج)</span></div><div><b'+(fix?' class="acOut"':'')+'>'+fix+'</b><span>🔧 محتاج صيانة</span></div></div>';
+  h+='<div class="card" style="margin-top:12px"><table class="acTb"><tr><th>الأصل</th><th>مع مين / فين</th><th>الحالة</th></tr>'+R.map(function(x){
+    return '<tr><td><b>'+esc(x.n)+'</b><br><small class="msg">'+esc([x.t,x.d].filter(Boolean).join(' — '))+(x.v?' — '+af(x.v)+' ج':'')+'</small></td><td>'+esc(x.who||'—')+(x.pl?'<br><small class="msg">'+esc(x.pl)+'</small>':'')+'</td><td'+(/صيان|عطل|بايظ/.test(x.st||'')?' class="acOut"':'')+'>'+esc(x.st||'')+'</td></tr>'}).join('')+'</table>'+(!R.length?'<div class="msg">مفيش أصول متسجلة</div>':'')+'<div class="msg" style="text-align:right">التسجيل في تاب «الأصول» في ملف الإكسيل.</div></div>';
+  $('accBody').innerHTML=h}
 /* ===== استعلام تكافل وكرامة ===== */
 var TKL=[],TK_URL='https://tk.moss.gov.eg/',TKK='tk';
 /* نفس الشاشة لاستعلامين: تكافل وكرامة، والتأمينات والمعاشات (30/12) */
@@ -1034,6 +1145,7 @@ function tkDraw(){var R=tkRows(),all=TKL.filter(function(x){return x.ok}),dn=all
   var H=R.slice(0,300).map(function(x){var i=x.i,c=x.res===C.ben?'#e8f5e9':x.res?'#f5f5f5':'#fff';
     return '<div class="card" style="text-align:right;padding:10px 12px;margin:6px 0;background:'+c+'"><div><b>'+esc(x.name)+'</b> <small class="msg">— '+esc(x.rel||'')+' — ملف '+esc(x.fn)+(x.zn?' — '+esc(x.zn):'')+'</small></div>'+
       '<div style="direction:ltr;text-align:right;font-family:monospace;font-size:15px;margin:4px 0">'+(x.nid?esc(x.nid):'—')+(x.ok?'':' <span style="color:#c00;direction:rtl">⚠️ مش رقم قومي سليم</span>')+'</div>'+
+      (TKK==='ins'?'<div style="text-align:right;font-size:14px;margin:2px 0">👩 اسم الأم: '+(x.mom?'<b>'+esc(x.mom)+'</b> <small class="msg">('+esc(x.momWhy||'')+')</small> <button class="allb" style="margin:0;padding:1px 8px" onclick="tkCopy(\''+esc(x.mom).replace(/'/g,"\\'")+'\')">نسخ</button>':'<b style="color:var(--red)">غير موجود اسم الأم</b>'+(x.momWhy?' <small class="msg">('+esc(x.momWhy)+')</small>':''))+'</div>':'')+
       (x.res?'<div class="msg" style="text-align:right">آخر استعلام: <b>'+esc(x.res)+'</b>'+(x.amt?' — '+x.amt+' ج':'')+' — '+esc(x.at||'')+' — '+esc(x.by||'')+(x.note?' — '+esc(x.note):'')+'</div>':'')+
       (x.ok?'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="btn" style="width:auto" onclick="tkOpen('+i+')">📋 انسخ وافتح</button>'+
         '<select id="tkr'+i+'"><option value="">النتيجة…</option>'+C.res.map(function(o){return '<option'+(o===x.res?' selected':'')+'>'+o+'</option>'}).join('')+'</select>'+
@@ -1041,6 +1153,7 @@ function tkDraw(){var R=tkRows(),all=TKL.filter(function(x){return x.ok}),dn=all
         '<input id="tkn'+i+'" placeholder="ملاحظة" value="'+esc(x.note||'')+'" style="flex:1;min-width:100px">'+
         '<button class="btn" style="width:auto" onclick="tkSave('+i+')">💾 حفظ</button></div><div id="tkm'+i+'" class="msg" style="text-align:right"></div>':'')+'</div>'}).join('');
   $('tkBody').innerHTML=H||'<div class="card msg">مفيش أرقام بالفلتر ده</div>'+(R.length>300?'':'');if(R.length>300)$('tkBody').innerHTML+='<div class="card msg">معروض أول 300 — استخدم الفلتر أو البحث</div>'}
+function tkCopy(t){try{navigator.clipboard.writeText(t)}catch(e){}}
 function tkOpen(i){var x=TKL[i];try{navigator.clipboard.writeText(x.nid)}catch(e){}window.open(TK_URL,'_blank','noopener');var m=$('tkm'+i);if(m)m.textContent='✅ اتنسخ '+x.nid+' — الصقه في خانة الرقم القومي'}
 function tkSave(i){var x=TKL[i],r=$('tkr'+i).value,a=$('tka'+i).value,n=$('tkn'+i).value,m=$('tkm'+i);
   if(!r){m.innerHTML='<span class="err">اختار النتيجة</span>';return}var C=TKC[TKK];if(r===C.ben&&!(Number(a)>0)){m.innerHTML='<span class="err">اكتب المبلغ</span>';return}
